@@ -1,5 +1,3 @@
-
-
 ```html
 <!DOCTYPE html>
 <html lang="en">
@@ -8,14 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b141a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Raabta 3.1 — Private Encrypted Chat</title>
+  <title>Raabta — Private Chat, Voice & Calls</title>
   <style>
     :root { --bg:#0b141a; --panel:#111b21; --panel-2:#202c33; --border:#222e35; --text:#e9edef; --muted:#8696a0; --accent:#00a884; --gold:#f59e0b; --danger:#ef4444; }
     * { box-sizing:border-box; margin:0; padding:0; }
     html, body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
     @keyframes screenShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-8px,5px)} 40%{transform:translate(8px,-5px)} 60%{transform:translate(-6px,-3px)} 80%{transform:translate(6px,3px)} }
     body.shaking { animation:screenShake 0.5s ease; }
-    @keyframes recPulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.7)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
+    @keyframes recPulse { 0%,100%{opacity:1} 50%{opacity:.45} }
     @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(0,168,132,.55)} 70%{box-shadow:0 0 0 22px rgba(0,168,132,0)} 100%{box-shadow:0 0 0 0 rgba(0,168,132,0)} }
     #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:120; }
     body.privacy-blur .chat-list, body.privacy-blur .messages-wrap { filter:blur(9px); transition:filter .2s; }
@@ -43,8 +41,9 @@
     .app-shell.active { display:flex; }
     .sidebar { width:360px; max-width:100%; background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; height:100%; flex-shrink:0; }
     .sidebar-header { background:var(--panel-2); padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--border); }
-    .me-info { display:flex; align-items:center; gap:9px; min-width:0; }
-    .avatar { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.92rem; color:#fff; flex-shrink:0; position:relative; }
+    .me-info { display:flex; align-items:center; gap:9px; min-width:0; cursor:pointer; }
+    .avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem; color:#fff; flex-shrink:0; position:relative; overflow:hidden; background-size:cover; background-position:center; }
+    .avatar img { width:100%; height:100%; object-fit:cover; display:block; }
     .online-indicator { width:10px; height:10px; border-radius:50%; background:#22c55e; border:2px solid var(--panel-2); position:absolute; bottom:0; right:0; }
     .online-indicator.ghost { background:#a855f7; }
     .me-text strong { display:block; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -87,8 +86,7 @@
     .game-top { display:flex; justify-content:space-between; align-items:center; font-size:.82rem; margin-bottom:8px; }
     .ttt-grid { display:grid; grid-template-columns:repeat(3,56px); gap:6px; justify-content:center; margin:6px auto; }
     .ttt-cell { width:56px; height:56px; background:var(--panel-2); border:1px solid #2e414d; border-radius:10px; font-size:1.5rem; font-weight:900; color:var(--text); cursor:pointer; }
-    .ttt-cell.x { color:#34d399; }
-    .ttt-cell.o { color:#f59e0b; }
+    .ttt-cell.x { color:#34d399; } .ttt-cell.o { color:#f59e0b; }
 
     .messages-wrap { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
     .msg-row { display:flex; flex-direction:column; max-width:80%; cursor:pointer; }
@@ -104,7 +102,7 @@
     .msg-reactions { display:flex; gap:4px; flex-wrap:wrap; margin-top:3px; }
     .react-chip { background:#1d2a32; border:1px solid #2e404b; border-radius:999px; padding:1px 7px; font-size:.74rem; }
     .doodle-img { max-width:240px; width:100%; border-radius:8px; background:#0b141a; display:block; margin-top:2px; }
-    .voice-msg-bar { display:flex; align-items:center; gap:8px; padding:4px 2px; }
+    .voice-msg-bar { display:flex; align-items:center; gap:8px; padding:4px 2px; min-width:170px; }
     .voice-play-btn { background:var(--accent); color:#04251e; border:none; width:34px; height:34px; border-radius:50%; font-weight:900; cursor:pointer; flex-shrink:0; }
     .bomb-btn { background:rgba(239,68,68,.2); border:1px solid #ef4444; color:#fca5a5; padding:6px 10px; border-radius:8px; font-size:.8rem; font-weight:700; cursor:pointer; }
 
@@ -112,12 +110,16 @@
     .mode-banner.show { display:flex; }
     .plus-tray { display:none; background:var(--panel); border-top:1px solid var(--border); padding:8px 12px; gap:7px; flex-wrap:wrap; }
     .plus-tray.open { display:flex; }
-    .composer { background:var(--panel); padding:9px 10px; display:flex; align-items:center; gap:6px; border-top:1px solid var(--border); }
-    .composer input { flex:1; background:var(--panel-2); border:1px solid #2a3942; color:var(--text); padding:10px 14px; border-radius:999px; font-size:.93rem; min-width:0; }
-    .composer input:focus { outline:none; border-color:var(--accent); }
-    .send-btn { width:42px; height:42px; border-radius:50%; border:none; background:var(--accent); color:#04251e; font-size:1.05rem; font-weight:900; cursor:pointer; flex-shrink:0; }
-    .quick-mic-btn { width:42px; height:42px; border-radius:50%; border:1px solid #2a3942; background:var(--panel-2); color:var(--text); font-size:1.1rem; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
-    .quick-mic-btn.recording { background:#ef4444; border-color:#fca5a5; color:#fff; width:auto; padding:0 12px; border-radius:999px; font-size:.8rem; font-weight:800; animation:recPulse 1s infinite; }
+
+    /* WhatsApp Style Composer */
+    .composer { background:var(--panel); padding:8px 10px; display:flex; align-items:center; gap:7px; border-top:1px solid var(--border); }
+    .composer-pill { flex:1; display:flex; align-items:center; background:var(--panel-2); border:1px solid #2a3942; border-radius:999px; padding:4px 6px 4px 12px; min-width:0; gap:6px; }
+    .composer-pill input { flex:1; background:transparent; border:none; color:var(--text); padding:6px 0; font-size:.94rem; min-width:0; }
+    .composer-pill input:focus { outline:none; }
+    .rec-bar { flex:1; display:none; align-items:center; justify-content:space-between; background:#231317; border:1px solid #ef4444; border-radius:999px; padding:7px 14px; font-size:.88rem; font-weight:700; color:#fca5a5; }
+    .rec-bar.active { display:flex; }
+    .rec-dot { width:10px; height:10px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:6px; animation:recPulse .8s infinite; }
+    .wa-action-btn { width:44px; height:44px; border-radius:50%; border:none; background:var(--accent); color:#04251e; font-size:1.15rem; font-weight:900; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
     .empty-chat { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--muted); }
 
     @media (max-width:768px) {
@@ -128,9 +130,12 @@
 
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; z-index:60; padding:14px; }
     .modal-backdrop.open { display:flex; }
-    .modal { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; max-height:88vh; overflow-y:auto; }
+    .modal { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; max-height:90vh; overflow-y:auto; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-    .secret-key-box { background:#0b141a; border:2px dashed var(--accent); border-radius:12px; padding:14px; text-align:center; font-size:1.35rem; font-weight:900; letter-spacing:2px; color:#6ee7b7; margin:10px 0; }
+    .profile-pic-edit { display:flex; align-items:center; gap:14px; margin-bottom:14px; background:var(--panel-2); padding:12px; border-radius:12px; border:1px solid var(--border); }
+    .avatar-lg { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:900; color:#fff; overflow:hidden; flex-shrink:0; }
+    .avatar-lg img { width:100%; height:100%; object-fit:cover; }
+    .secret-key-box { background:#0b141a; border:2px dashed var(--accent); border-radius:12px; padding:10px; text-align:center; font-size:1.15rem; font-weight:900; letter-spacing:2px; color:#6ee7b7; margin:8px 0; }
     .user-pick-list { max-height:220px; overflow-y:auto; margin-top:10px; border:1px solid var(--border); border-radius:10px; }
     .user-pick-row { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.05); cursor:pointer; }
     .user-pick-row:hover { background:var(--panel-2); }
@@ -152,7 +157,8 @@
     .call-screen { position:fixed; inset:0; z-index:90; background:radial-gradient(circle at top,#12312c 0%,#070e12 75%); display:none; flex-direction:column; align-items:center; justify-content:space-between; padding:28px 18px 32px; }
     .call-screen.active { display:flex; }
     .call-top-info { text-align:center; z-index:3; }
-    .call-avatar-big { width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.3rem; font-weight:900; margin:0 auto 12px; border:3px solid var(--accent); animation:ringPulse 1.6s infinite; }
+    .call-avatar-big { width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.3rem; font-weight:900; margin:0 auto 12px; border:3px solid var(--accent); animation:ringPulse 1.6s infinite; overflow:hidden; }
+    .call-avatar-big img { width:100%; height:100%; object-fit:cover; }
     .call-name { font-size:1.5rem; font-weight:800; }
     .call-status { font-size:.92rem; color:#6ee7b7; margin-top:6px; font-weight:600; }
     #remoteVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; display:none; z-index:1; }
@@ -177,7 +183,7 @@
     <div class="auth-card">
       <div class="brand-logo">
         <div class="brand-icon">R</div>
-        <div><h1>Raabta 3.1</h1><p>Encrypted Chat, Voice Notes & Calls</p></div>
+        <div><h1>Raabta</h1><p>Private Chat, Voice Notes & Calls</p></div>
       </div>
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
@@ -194,7 +200,7 @@
         </div>
         <div class="form-group">
           <label id="authPassLabel">Password</label>
-          <input type="password" id="authPin" class="input" placeholder="Kam se kam 6 letters/numbers" required minlength="4" maxlength="32" />
+          <input type="password" id="authPin" class="input" placeholder="Min 6 characters (e.g. farhan@99)" required minlength="4" maxlength="32" />
         </div>
         <div class="form-group" id="authSecretKeyGroup" style="display:none;">
           <label>🔑 Secret Device Key (Naye phone se login ke liye)</label>
@@ -203,22 +209,22 @@
         <div class="err-text" id="authError"></div>
         <button type="submit" class="btn-primary" id="authBtn">Login →</button>
       </form>
-      <div class="e2e-pill">🛡️ Har Account Par Unique Username + Password + Secret Key Lock Hai! Koi Stranger Login Nahi Kar Sakta.</div>
+      <div class="e2e-pill">🛡️ Har Account Par Unique Username + Strong Password + Secret Key Lock Hai!</div>
     </div>
   </div>
 
   <div class="app-shell" id="appShell">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="me-info">
-          <div class="avatar" id="myAvatar" style="background:var(--accent);"><span id="myAvatarText">F</span><span class="online-indicator" id="myOnlineDot"></span></div>
+        <div class="me-info" onclick="openProfileModal()" title="Tap to edit Profile Pic & Username">
+          <div class="avatar" id="myAvatar" style="background:var(--accent);"></div>
           <div class="me-text"><strong id="myDisplayName">Farhan</strong><span id="myHandle">@farhan</span></div>
         </div>
         <div class="icon-actions">
           <button class="icon-btn" id="btnGhost" onclick="toggleGhostMode()" title="Ghost Mode">👻</button>
           <button class="icon-btn" id="btnBlur" onclick="togglePrivacyBlur()" title="Privacy Blur">👀</button>
           <button class="icon-btn" onclick="openCalcDisguise()" title="Calculator Lock">🧮</button>
-          <button class="icon-btn" onclick="openSecurityModal()" title="Secret Key & Password">🔑</button>
+          <button class="icon-btn" onclick="openProfileModal()" title="Edit Profile, Pic & Username">⚙️</button>
           <button class="icon-btn" onclick="openNewChatModal()">+Chat</button>
           <button class="icon-btn" onclick="openGroupModal()">+Grp</button>
           <button class="icon-btn" onclick="logout()" title="Logout">⎋</button>
@@ -232,7 +238,7 @@
       <div class="empty-chat" id="emptyChatView">
         <div style="font-size:3rem;margin-bottom:10px;">🔒</div>
         <h2 style="color:var(--text);margin-bottom:6px;">100% Private Encrypted Chats</h2>
-        <p style="max-width:340px;font-size:.88rem;margin-bottom:16px;">Chat, 1-Tap 🎤 Voice Notes, Voice/Video Calls, Games aur Watch Party — sab private & encrypted!</p>
+        <p style="max-width:340px;font-size:.88rem;margin-bottom:16px;">Chat, Real 🎤 Voice Notes, Voice/Video Calls, Games aur Watch Party — sab private!</p>
         <button class="btn-primary" style="max-width:220px;" onclick="openNewChatModal()">+ Start Private Chat</button>
       </div>
 
@@ -270,30 +276,53 @@
         <div class="plus-tray" id="plusTray">
           <button class="icon-btn" onclick="toggleBombMode()">💣 10s Bomb</button>
           <button class="icon-btn" onclick="openModal('capsuleModal')">⏳ Time Capsule</button>
-          <button class="icon-btn" onclick="openVoiceModal()">🎙️ Voice Changer</button>
           <button class="icon-btn" onclick="openDoodleModal()">🎨 Draw Doodle</button>
           <button class="icon-btn" onclick="sendBlast()">🎉 Fireworks Blast</button>
         </div>
-        <form class="composer" onsubmit="sendMessage(event)">
-          <button type="button" class="icon-btn" style="font-size:1.1rem;padding:7px 10px;" onclick="togglePlusTray()" title="Super Features">➕</button>
-          <input type="text" id="messageInput" placeholder="Message..." autocomplete="off" />
-          <button type="button" class="quick-mic-btn" id="btnQuickMic" onclick="toggleQuickVoice()" title="Tap to Record & Send Voice Note">🎤</button>
-          <button type="submit" class="send-btn">➤</button>
+        <form class="composer" onsubmit="handleComposerSubmit(event)">
+          <button type="button" class="icon-btn" style="font-size:1.1rem;padding:8px 10px;" onclick="togglePlusTray()" title="More">➕</button>
+          <div class="composer-pill" id="composerPill">
+            <input type="text" id="messageInput" placeholder="Message" autocomplete="off" oninput="updateSendMicBtn()" />
+          </div>
+          <div class="rec-bar" id="recBar">
+            <span><span class="rec-dot"></span><span id="recTimerText">0:00</span></span>
+            <button type="button" class="icon-btn" style="padding:3px 9px;" onclick="cancelQuickVoice()">✖ Cancel</button>
+          </div>
+          <button type="button" class="wa-action-btn" id="waActionBtn" onclick="onWaActionClick()" title="Voice Note / Send">🎤</button>
         </form>
       </div>
     </main>
   </div>
 
-  <div class="modal-backdrop" id="securityModal">
+  <!-- PROFILE, PIC, USERNAME & SECURITY MODAL -->
+  <div class="modal-backdrop" id="profileModal">
     <div class="modal">
-      <div class="modal-header"><h3>🔑 Account Security & Secret Key</h3><button class="icon-btn" onclick="closeModal('securityModal')">✕</button></div>
-      <p style="font-size:.83rem;color:var(--muted);line-height:1.4;">Is <strong>Secret Key</strong> ko save kar lein. Doosre phone par login karne ke liye Password ke sath yeh Key bhi zaroori hogi!</p>
-      <div class="secret-key-box" id="mySecretKeyDisplay">RB-XXXX-XXXX</div>
-      <button class="btn-primary" onclick="copyMySecretKey()" style="margin-bottom:14px;">📋 Copy Secret Key</button>
-      <form onsubmit="changeMyPassword(event)" style="border-top:1px solid var(--border);padding-top:12px;">
-        <div class="form-group"><label>Change Password (Strong — min 6 chars)</label><input type="password" id="newStrongPass" class="input" placeholder="e.g. farhan@2026" required minlength="6" maxlength="32" /></div>
-        <button type="submit" class="icon-btn" style="width:100%;padding:10px;">🔄 Update Strong Password</button>
+      <div class="modal-header"><h3>⚙️ Profile, Pic & Security</h3><button class="icon-btn" onclick="closeModal('profileModal')">✕</button></div>
+      <div class="profile-pic-edit">
+        <div class="avatar-lg" id="profAvatarPreview" style="background:var(--accent);">?</div>
+        <div style="flex:1;">
+          <label class="btn-primary" style="display:inline-block;width:auto;padding:8px 14px;font-size:.82rem;">
+            📷 Choose Profile Pic
+            <input type="file" id="profPicInput" accept="image/*" style="display:none;" onchange="handleProfilePicChange(event)" />
+          </label>
+          <button type="button" class="icon-btn" style="margin-left:6px;" onclick="removeProfilePic()">Remove</button>
+        </div>
+      </div>
+      <form onsubmit="saveProfileChanges(event)">
+        <div class="form-group"><label>Display Name</label><input type="text" id="profDisplayName" class="input" required maxlength="24" /></div>
+        <div class="form-group"><label>Username (@handle — change karne par chats migrate hongi)</label><input type="text" id="profUsername" class="input" required maxlength="24" /></div>
+        <div class="err-text" id="profError"></div>
+        <button type="submit" class="btn-primary" id="btnSaveProf" style="margin-bottom:14px;">💾 Save Name & Username</button>
       </form>
+      <div style="border-top:1px solid var(--border);padding-top:12px;">
+        <p style="font-size:.78rem;color:var(--muted);">🔑 <strong>Secret Key</strong> (Naye phone se login karne ke liye):</p>
+        <div class="secret-key-box" id="mySecretKeyDisplay">RB-XXXX-XXXX</div>
+        <button class="icon-btn" style="width:100%;padding:9px;margin-bottom:12px;" onclick="copyMySecretKey()">📋 Copy Secret Key</button>
+        <form onsubmit="changeMyPassword(event)">
+          <div class="form-group"><label>New Strong Password (min 6 chars)</label><input type="password" id="newStrongPass" class="input" placeholder="e.g. farhan@2026" required minlength="6" maxlength="32" /></div>
+          <button type="submit" class="icon-btn" style="width:100%;padding:9px;">🔄 Update Password</button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -311,18 +340,6 @@
         <button class="btn-primary" onclick="editSelectedMsg()">✏️ Edit Message</button>
         <button class="icon-btn" style="background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5;padding:10px;" onclick="ghostDeleteSelectedMsg()">🗑️ Ghost Delete (No Trace!)</button>
       </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="voiceModal">
-    <div class="modal">
-      <div class="modal-header"><h3>🎙️ Voice Changer (Max 20s)</h3><button class="icon-btn" onclick="closeModal('voiceModal')">✕</button></div>
-      <button class="btn-primary" id="btnRecVoice" onclick="toggleVoiceRecording()" style="margin-bottom:10px;">🎙️ Start Recording</button>
-      <div id="voiceRecStatus" style="font-size:.84rem;color:#6ee7b7;margin-bottom:12px;text-align:center;"></div>
-      <div class="form-group"><label>Select Voice Effect</label>
-        <select id="voiceEffectSelect" class="input"><option value="normal">🎤 Normal</option><option value="robot">🤖 Robot</option><option value="deep">🦁 Deep Boss</option><option value="chipmunk">🐿️ Chipmunk</option></select>
-      </div>
-      <button class="btn-primary" id="btnSendVoice" onclick="sendVoiceNote()" disabled>➤ Send Encrypted Voice</button>
     </div>
   </div>
 
@@ -438,7 +455,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limitToLast, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limitToLast, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBgvp5CaBW3bLX57wYcVtvczJqpZ77yQEY",
@@ -462,7 +479,7 @@
     let ghostMode=false, privacyBlur=false, bombMode=false, revealedBombs={}, bombTimers={}, roomAesKeysCache={}, failedAttempts=0, lockUntilMs=0;
     let pc=null, localStream=null, remoteStream=null, activeCallId=null, activeCallPeer=null, pendingIncomingCall=null;
     let unsubCallDoc=null, unsubOfferIce=null, unsubAnswerIce=null, ringtoneTimer=null, callSecondsTimer=null, isMicMuted=false, isCamOff=false;
-    let mediaRecorder=null, voiceChunks=[], recordedAudioUrl=null, voiceStopTimer=null, quickRecorder=null, quickChunks=[], quickStart=0, quickTickTimer=null;
+    let voiceRecorder=null, voiceChunks=[], voiceStart=0, voiceTickTimer=null, voiceCancelled=false;
 
     function bufToB64(b){ const u=new Uint8Array(b); let s=""; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); }
     function b64ToBuf(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u.buffer; }
@@ -513,6 +530,12 @@
     const pickColor=s=>{ let sum=0; for(let i=0;i<s.length;i++) sum+=s.charCodeAt(i); return AVATAR_COLORS[sum%AVATAR_COLORS.length]; };
     const formatTime=ts=>!ts?"":(ts.toDate?ts.toDate():new Date(ts)).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     const escapeHtml=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    function avatarHtml(photoUrl, title, showDot=false, isGhost=false){
+      const letter=(title||"?").replace(/[^\w]/g,"")[0]?.toUpperCase()||"?";
+      const inner=photoUrl?`<img src="${escapeHtml(photoUrl)}" alt="pic"/>`:`<span>${letter}</span>`;
+      const dot=showDot?`<span class="online-indicator ${isGhost?"ghost":""}"></span>`:"";
+      return inner+dot;
+    }
     function showToast(m){ const e=document.getElementById("toast"); e.textContent=m; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),2600); }
     function playTone(f=720,d=.08,t="sine"){ try{ const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain(); o.type=t; o.frequency.value=f; g.gain.setValueAtTime(.07,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+d); }catch(_){} }
     function triggerSfxEffect(n){
@@ -531,6 +554,9 @@
     }
     (function anim(){ fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height); fxP=fxP.filter(p=>p.a>.04); fxP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.a*=.95;fxCtx.globalAlpha=p.a;fxCtx.fillStyle=p.c;fxCtx.beginPath();fxCtx.arc(p.x,p.y,3,0,Math.PI*2);fxCtx.fill();}); fxCtx.globalAlpha=1; requestAnimationFrame(anim); })();
 
+    // ==========================================
+    // AUTH & PROFILE EDIT (PIC + NAME + USERNAME)
+    // ==========================================
     window.switchAuthTab = (m) => {
       authMode=m;
       document.getElementById("tabLogin").classList.toggle("active",m==="login");
@@ -555,11 +581,11 @@
       try{
         const uRef=doc(db,"users",username), snap=await getDoc(uRef);
         if(authMode==="signup"){
-          if(snap.exists()){ err.textContent=`@${username} pehle se hai! Yeh try karein: ${username}_${Math.floor(100+Math.random()*899)}`; return; }
+          if(snap.exists()){ const sug=`${username}_${Math.floor(100+Math.random()*899)}`; document.getElementById("authUsername").value=sug; err.textContent=`@${username} pehle se kisi aur ka hai! Hum ne naya unique username bhar diya: @${sug} — ab dobara button dabayein.`; return; }
           const color=pickColor(username), keys=await createUserKeypair(username,pass), passHash=await sha256Hex(`${username}:${pass}`), secretKey=generateSecretKey(), secretKeyHash=await sha256Hex(secretKey);
-          await setDoc(uRef,{username,displayName,passHash,secretKeyHash,color,pubKey:keys.pubJwk,encPrivKey:keys.encPrivKey,encPrivIv:keys.encPrivIv,online:true,createdAt:serverTimestamp(),lastSeen:serverTimestamp()});
+          await setDoc(uRef,{username,displayName,passHash,secretKeyHash,color,photoUrl:"",pubKey:keys.pubJwk,encPrivKey:keys.encPrivKey,encPrivIv:keys.encPrivIv,online:true,createdAt:serverTimestamp(),lastSeen:serverTimestamp()});
           saveDeviceKey(username,secretKey);
-          currentUser={username,displayName,color,pin:pass,secretKey,pubJwk:keys.pubJwk,privJwk:keys.privJwk};
+          currentUser={username,displayName,color,photoUrl:"",pin:pass,secretKey,pubJwk:keys.pubJwk,privJwk:keys.privJwk};
           localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
           enterApp(true);
         } else {
@@ -587,7 +613,7 @@
           if(data.encPrivKey && data.encPrivIv) privJwk=await unwrapUserPrivKey(username,pass,data.encPrivKey,data.encPrivIv).catch(()=>null);
           if(!pubJwk || !privJwk){ const k=await createUserKeypair(username,pass); pubJwk=k.pubJwk; privJwk=k.privJwk; await setDoc(uRef,{pubKey:pubJwk,encPrivKey:k.encPrivKey,encPrivIv:k.encPrivIv},{merge:true}); }
           await setDoc(uRef,{online:!ghostMode,lastSeen:serverTimestamp()},{merge:true});
-          currentUser={username,displayName:data.displayName||username,color:data.color||pickColor(username),pin:pass,secretKey:activeKey,pubJwk,privJwk};
+          currentUser={username,displayName:data.displayName||username,color:data.color||pickColor(username),photoUrl:data.photoUrl||"",pin:pass,secretKey:activeKey,pubJwk,privJwk};
           localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
           enterApp(!data.secretKeyHash);
         }
@@ -599,38 +625,120 @@
       if(!currentUser) return;
       try{
         const s=await getDoc(doc(db,"users",currentUser.username));
-        if(s.exists() && !s.data().secretKeyHash){
-          const sk=generateSecretKey(), skH=await sha256Hex(sk), pH=currentUser.pin?await sha256Hex(`${currentUser.username}:${currentUser.pin}`):null;
-          await setDoc(doc(db,"users",currentUser.username),{secretKeyHash:skH,...(pH?{passHash:pH,pin:null}:{})},{merge:true});
-          currentUser.secretKey=sk; saveDeviceKey(currentUser.username,sk); localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
-          openSecurityModal();
+        if(s.exists()){
+          const d=s.data();
+          if(d.photoUrl && d.photoUrl!==currentUser.photoUrl){ currentUser.photoUrl=d.photoUrl; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser)); refreshMyHeaderUI(); }
+          if(!d.secretKeyHash){
+            const sk=generateSecretKey(), skH=await sha256Hex(sk), pH=currentUser.pin?await sha256Hex(`${currentUser.username}:${currentUser.pin}`):null;
+            await setDoc(doc(db,"users",currentUser.username),{secretKeyHash:skH,...(pH?{passHash:pH,pin:null}:{})},{merge:true});
+            currentUser.secretKey=sk; saveDeviceKey(currentUser.username,sk); localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
+            openProfileModal();
+          }
         }
       }catch(_){}
     }
 
-    function enterApp(showKey=false){
+    function refreshMyHeaderUI(){
+      document.getElementById("myDisplayName").textContent=currentUser.displayName;
+      document.getElementById("myHandle").textContent=`@${currentUser.username}`;
+      const av=document.getElementById("myAvatar");
+      av.style.background=currentUser.color;
+      av.innerHTML=avatarHtml(currentUser.photoUrl,currentUser.displayName,true,ghostMode);
+    }
+
+    function enterApp(showProf=false){
       roomAesKeysCache={};
       document.getElementById("authScreen").style.display="none";
       document.getElementById("appShell").classList.add("active");
-      document.getElementById("myDisplayName").textContent=currentUser.displayName;
-      document.getElementById("myHandle").textContent=`@${currentUser.username}`;
-      document.getElementById("myAvatar").style.background=currentUser.color;
-      document.getElementById("myAvatarText").textContent=currentUser.displayName[0].toUpperCase();
+      refreshMyHeaderUI();
       setDoc(doc(db,"users",currentUser.username),{online:!ghostMode,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
       addEventListener("beforeunload",()=>{ if(currentUser) setDoc(doc(db,"users",currentUser.username),{online:false,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{}); });
       subscribeInbox(); subscribeIncomingCalls();
-      if(showKey) openSecurityModal(); else ensureUpgraded();
+      if(showProf) openProfileModal(); else ensureUpgraded();
     }
 
-    window.openSecurityModal=()=>{ document.getElementById("mySecretKeyDisplay").textContent=currentUser?.secretKey||getDeviceKeys()[currentUser?.username]||"Not Set"; openModal("securityModal"); };
+    window.openProfileModal=()=>{
+      document.getElementById("profError").textContent="";
+      document.getElementById("profDisplayName").value=currentUser.displayName;
+      document.getElementById("profUsername").value=currentUser.username;
+      document.getElementById("mySecretKeyDisplay").textContent=currentUser?.secretKey||getDeviceKeys()[currentUser?.username]||"Not Set";
+      const prev=document.getElementById("profAvatarPreview");
+      prev.style.background=currentUser.color;
+      prev.innerHTML=avatarHtml(currentUser.photoUrl,currentUser.displayName);
+      openModal("profileModal");
+    };
+
+    window.handleProfilePicChange=async e=>{
+      const file=e.target.files?.[0]; if(!file) return;
+      const img=new Image(), rd=new FileReader();
+      rd.onload=()=>{
+        img.onload=async()=>{
+          const c=document.createElement("canvas"), size=160; c.width=size; c.height=size;
+          const ctx=c.getContext("2d"), minSide=Math.min(img.width,img.height), sx=(img.width-minSide)/2, sy=(img.height-minSide)/2;
+          ctx.drawImage(img,sx,sy,minSide,minSide,0,0,size,size);
+          const photoUrl=c.toDataURL("image/jpeg",0.75);
+          await updateDoc(doc(db,"users",currentUser.username),{photoUrl});
+          currentUser.photoUrl=photoUrl; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
+          refreshMyHeaderUI();
+          document.getElementById("profAvatarPreview").innerHTML=avatarHtml(photoUrl,currentUser.displayName);
+          showToast("✅ Profile pic updated!");
+        };
+        img.src=rd.result;
+      };
+      rd.readAsDataURL(file);
+    };
+
+    window.removeProfilePic=async()=>{
+      await updateDoc(doc(db,"users",currentUser.username),{photoUrl:""});
+      currentUser.photoUrl=""; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
+      refreshMyHeaderUI();
+      document.getElementById("profAvatarPreview").innerHTML=avatarHtml("",currentUser.displayName);
+      showToast("Profile pic removed!");
+    };
+
+    window.saveProfileChanges=async e=>{
+      e.preventDefault();
+      const err=document.getElementById("profError"), btn=document.getElementById("btnSaveProf"); err.textContent="";
+      const newName=document.getElementById("profDisplayName").value.trim();
+      const newUser=cleanHandle(document.getElementById("profUsername").value);
+      if(!newName||newUser.length<3){ err.textContent="Name aur kam se kam 3 chars ka username likhein."; return; }
+      btn.disabled=true; btn.textContent="Saving...";
+      try{
+        if(newUser===currentUser.username){
+          await updateDoc(doc(db,"users",currentUser.username),{displayName:newName});
+          currentUser.displayName=newName;
+        } else {
+          const check=await getDoc(doc(db,"users",newUser));
+          if(check.exists()){ err.textContent=`@${newUser} pehle se kisi aur ne liya hua hai!`; return; }
+          const oldUser=currentUser.username, pass=currentUser.pin||"123456";
+          const passHash=await sha256Hex(`${newUser}:${pass}`), sk=currentUser.secretKey||generateSecretKey(), skHash=await sha256Hex(sk);
+          const wk=await deriveKeyFromSecret(`${newUser}:${pass}`,"raabta_wrap_v3"), wr=await encryptWithAes(wk,currentUser.privJwk);
+          await setDoc(doc(db,"users",newUser),{
+            username:newUser,displayName:newName,passHash,secretKeyHash:skHash,color:currentUser.color,photoUrl:currentUser.photoUrl||"",
+            pubKey:currentUser.pubJwk,encPrivKey:wr.enc,encPrivIv:wr.iv,online:true,createdAt:serverTimestamp(),lastSeen:serverTimestamp()
+          });
+          // Copy inbox list to new username
+          const oldInbox=await getDocs(collection(db,"inboxes",oldUser,"rooms"));
+          for(const d of oldInbox.docs){ await setDoc(doc(db,"inboxes",newUser,"rooms",d.id),d.data()); }
+          await deleteDoc(doc(db,"users",oldUser)).catch(()=>{});
+          saveDeviceKey(newUser,sk);
+          currentUser={...currentUser,username:newUser,displayName:newName,secretKey:sk};
+          subscribeInbox(); subscribeIncomingCalls();
+        }
+        localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
+        refreshMyHeaderUI(); closeModal("profileModal"); showToast("✅ Profile updated!");
+      }catch(ex){ err.textContent="Error: "+ex.message; }
+      finally{ btn.disabled=false; btn.textContent="💾 Save Name & Username"; }
+    };
+
     window.copyMySecretKey=async()=>{ const s=document.getElementById("mySecretKeyDisplay").textContent; try{await navigator.clipboard.writeText(s); showToast("Secret Key copied!");}catch(_){prompt("Save Key:",s);} };
-    window.changeMyPassword=async(e)=>{
+    window.changeMyPassword=async e=>{
       e.preventDefault(); const np=document.getElementById("newStrongPass").value.trim();
       if(np.length<6||WEAK_PASSWORDS.has(np.toLowerCase())){alert("Min 6 chars strong password rakhein!");return;}
       const ph=await sha256Hex(`${currentUser.username}:${np}`), wk=await deriveKeyFromSecret(`${currentUser.username}:${np}`,"raabta_wrap_v3"), wr=await encryptWithAes(wk,currentUser.privJwk);
       await updateDoc(doc(db,"users",currentUser.username),{passHash:ph,pin:null,encPrivKey:wr.enc,encPrivIv:wr.iv});
       currentUser.pin=np; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
-      document.getElementById("newStrongPass").value=""; closeModal("securityModal"); showToast("✅ Password updated!");
+      document.getElementById("newStrongPass").value=""; showToast("✅ Password updated!");
     };
     window.logout=()=>{
       if(!confirm("Logout karna chahte hain?")) return;
@@ -641,7 +749,7 @@
     };
 
     window.toggleGhostMode=()=>{
-      ghostMode=!ghostMode; document.getElementById("btnGhost").classList.toggle("on",ghostMode); document.getElementById("myOnlineDot").classList.toggle("ghost",ghostMode);
+      ghostMode=!ghostMode; document.getElementById("btnGhost").classList.toggle("on",ghostMode); refreshMyHeaderUI();
       if(currentUser) setDoc(doc(db,"users",currentUser.username),{online:!ghostMode,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
       showToast(ghostMode?"👻 Ghost Mode ON":"🟢 Online Mode");
     };
@@ -658,6 +766,9 @@
       catch(_){ calcExpr=""; document.getElementById("calcDisplay").textContent="Error"; }
     };
 
+    // ==========================================
+    // PRIVATE INBOX & CHAT ROOMS
+    // ==========================================
     function subscribeInbox(){
       if(unsubInbox) unsubInbox();
       unsubInbox=onSnapshot(query(collection(db,"inboxes",currentUser.username,"rooms"),orderBy("updatedAt","desc")),s=>{
@@ -671,21 +782,28 @@
       const list=inboxRooms.filter(r=>(r.title||"").toLowerCase().includes(f)||(r.peerUsername||"").toLowerCase().includes(f));
       renderedRoomsMap={}; list.forEach(r=>renderedRoomsMap[r.roomId]=r);
       if(!list.length){ el.innerHTML=`<div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:.84rem;">Abhi koi private chat nahi.<br/><br/>Upar <strong>+Chat</strong> se dost ko message karein!</div>`; return; }
-      el.innerHTML=list.map(r=>`<div class="chat-item ${activeRoom?.roomId===r.roomId?"active":""}" onclick="openRoomById('${escapeHtml(r.roomId)}')"><div class="avatar" style="background:${r.color||pickColor(r.roomId)}">${(r.title||"?").replace(/[^\w]/g,"")[0]?.toUpperCase()||"💬"}</div><div class="chat-item-body"><div class="chat-item-top"><strong>${escapeHtml(r.title||r.roomId)}</strong><span class="chat-time">${formatTime(r.updatedAt)}</span></div><div class="chat-item-bottom"><span class="chat-preview">${escapeHtml(r.lastMsg||"🔒 Encrypted")}</span>${r.unread?`<span class="unread-badge">NEW</span>`:""}</div></div></div>`).join("");
+      el.innerHTML=list.map(r=>`<div class="chat-item ${activeRoom?.roomId===r.roomId?"active":""}" onclick="openRoomById('${escapeHtml(r.roomId)}')"><div class="avatar" style="background:${r.color||pickColor(r.roomId)}">${avatarHtml(r.photoUrl,r.title)}</div><div class="chat-item-body"><div class="chat-item-top"><strong>${escapeHtml(r.title||r.roomId)}</strong><span class="chat-time">${formatTime(r.updatedAt)}</span></div><div class="chat-item-bottom"><span class="chat-preview">${escapeHtml(r.lastMsg||"🔒 Encrypted")}</span>${r.unread?`<span class="unread-badge">NEW</span>`:""}</div></div></div>`).join("");
     };
 
     window.openChatRoom=async(room)=>{
       activeRoom=room; initialLoadDone=false;
       document.getElementById("appShell").classList.add("chat-open"); document.getElementById("emptyChatView").style.display="none";
       document.getElementById("activeChatView").style.display="flex"; document.getElementById("extrasDrawer").classList.remove("open"); document.getElementById("plusTray").classList.remove("open");
-      document.getElementById("activeChatTitle").textContent=room.title; document.getElementById("peerAvatar").style.background=room.color||pickColor(room.roomId); document.getElementById("peerAvatar").textContent=(room.title[0]||"?").toUpperCase();
+      document.getElementById("activeChatTitle").textContent=room.title;
+      const pAv=document.getElementById("peerAvatar"); pAv.style.background=room.color||pickColor(room.roomId); pAv.innerHTML=avatarHtml(room.photoUrl,room.title);
       const showCalls=!room.isGroup && !!room.peerUsername;
       document.getElementById("btnVoiceCall").style.display=showCalls?"inline-block":"none"; document.getElementById("btnVideoCall").style.display=showCalls?"inline-block":"none";
       if(room.unread) setDoc(doc(db,"inboxes",currentUser.username,"rooms",room.roomId),{unread:false},{merge:true}).catch(()=>{});
       if(unsubPeerStatus){unsubPeerStatus();unsubPeerStatus=null;}
       if(showCalls){
         document.getElementById("activeChatSubtitle").textContent=`@${room.peerUsername}`;
-        unsubPeerStatus=onSnapshot(doc(db,"users",room.peerUsername),s=>{ if(s.exists()){const u=s.data(); document.getElementById("activeChatSubtitle").textContent=u.online?"● Online":`Last seen ${formatTime(u.lastSeen)||"recently"}`;} });
+        unsubPeerStatus=onSnapshot(doc(db,"users",room.peerUsername),s=>{
+          if(s.exists()){
+            const u=s.data();
+            document.getElementById("activeChatSubtitle").textContent=u.online?"● Online":`Last seen ${formatTime(u.lastSeen)||"recently"}`;
+            if(u.photoUrl!==room.photoUrl){ room.photoUrl=u.photoUrl||""; pAv.innerHTML=avatarHtml(room.photoUrl,room.title); }
+          }
+        });
       } else document.getElementById("activeChatSubtitle").textContent="Private Encrypted Group";
 
       const rKey=await getRoomCryptoKey(room);
@@ -710,7 +828,7 @@
         }
         initialLoadDone=true;
       });
-      subscribeRoomMeta(room.roomId); renderChatList();
+      subscribeRoomMeta(room.roomId); renderChatList(); updateSendMicBtn();
     };
 
     function renderMessagesList(msgs){
@@ -720,7 +838,7 @@
       w.innerHTML=msgs.map(m=>{
         const out=m.senderUsername===currentUser.username; let b="", ec="";
         if(m.type==="doodle") b=`<img class="doodle-img" src="${escapeHtml(m.imageData)}" alt="Drawing"/>`;
-        else if(m.type==="voice"){ const fx={normal:"🎤 Voice Note",robot:"🤖 Robot",deep:"🦁 Deep",chipmunk:"🐿️ Funny"}[m.voiceEffect||"normal"]; b=`<div class="voice-msg-bar"><button class="voice-play-btn" onclick="event.stopPropagation();playVoiceMsg('${m.id}')">▶</button><span style="font-size:.84rem;font-weight:600;">${fx} • ${m.durationSec||3}s</span></div>`; }
+        else if(m.type==="voice") b=`<div class="voice-msg-bar"><button class="voice-play-btn" onclick="event.stopPropagation();playVoiceMsg('${m.id}')">▶</button><span style="font-size:.84rem;font-weight:600;">🎤 Voice • ${m.durationSec||2}s</span></div>`;
         else if(m.type==="capsule"){ ec="capsule"; if(now>=(m.unlockAtMs||0)) b=`<div style="font-size:.72rem;color:#fde68a;">🔓 Unlocked Capsule:</div><div>${escapeHtml(m.text)}</div>`; else{ const r=Math.max(1,Math.ceil((m.unlockAtMs-now)/1000)); b=`<div style="color:#fde68a;font-weight:700;">🔒 Capsule Locked</div><div style="font-size:.78rem;color:var(--muted);">Opens in ${String(Math.floor(r/60)).padStart(2,"0")}:${String(r%60).padStart(2,"0")}</div>`; } }
         else if(m.isBomb){ ec="bomb"; if(out) b=`<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:.7rem;color:#fca5a5;">Deletes 10s after read</div>`; else if(revealedBombs[m.id]!==undefined) b=`<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:.72rem;color:#fca5a5;font-weight:800;">Deleting in ${revealedBombs[m.id]}s...</div>`; else b=`<button class="bomb-btn" onclick="event.stopPropagation();revealBombMsg('${m.id}')">💣 Secret Bomb — Tap to Read (10s)</button>`; }
         else b=`<div>${escapeHtml(m.text)}</div>`;
@@ -731,25 +849,58 @@
     }
     setInterval(()=>{ const v=Object.values(currentMessages); if(activeRoom&&v.some(m=>m.type==="capsule"&&Date.now()<(m.unlockAtMs||0)+1500)) renderMessagesList(v); },1000);
 
-    window.toggleQuickVoice=async()=>{
-      if(!activeRoom) return; const btn=document.getElementById("btnQuickMic");
-      if(quickRecorder && quickRecorder.state==="recording"){ clearInterval(quickTickTimer); quickRecorder.stop(); return; }
-      try{
-        const stream=await navigator.mediaDevices.getUserMedia({audio:true}); quickChunks=[];
-        const opts=MediaRecorder.isTypeSupported("audio/webm")?{mimeType:"audio/webm",audioBitsPerSecond:16000}:{};
-        quickRecorder=new MediaRecorder(stream,opts); quickStart=Date.now();
-        quickRecorder.ondataavailable=e=>{if(e.data.size>0)quickChunks.push(e.data);};
-        quickRecorder.onstop=()=>{
-          clearInterval(quickTickTimer); btn.classList.remove("recording"); btn.textContent="🎤"; stream.getTracks().forEach(t=>t.stop());
-          const dur=Math.max(1,Math.round((Date.now()-quickStart)/1000)), rd=new FileReader();
-          rd.onloadend=async()=>{ if(activeRoom&&rd.result) await pushEncryptedPayload(activeRoom,{type:"voice",audioData:rd.result,voiceEffect:"normal",durationSec:dur},`🎤 Voice (${dur}s)`); };
-          rd.readAsDataURL(new Blob(quickChunks,{type:quickRecorder.mimeType||"audio/webm"}));
-        };
-        quickRecorder.start(); btn.classList.add("recording"); btn.textContent="⏹ 0s";
-        quickTickTimer=setInterval(()=>{ const s=Math.round((Date.now()-quickStart)/1000); btn.textContent=`⏹ ${s}s`; if(s>=20&&quickRecorder?.state==="recording") quickRecorder.stop(); },500);
-      }catch(_){ showToast("Microphone permission Allow karein!"); }
+    // ==========================================
+    // WHATSAPP STYLE MIC / SEND COMPOSER
+    // ==========================================
+    window.updateSendMicBtn=()=>{
+      const hasText=document.getElementById("messageInput").value.trim().length>0;
+      const isRec=voiceRecorder && voiceRecorder.state==="recording";
+      document.getElementById("waActionBtn").textContent=(hasText || isRec)?"➤":"🎤";
+    };
+    window.handleComposerSubmit=e=>{ e.preventDefault(); sendTextMessage(); };
+    window.onWaActionClick=()=>{
+      if(voiceRecorder && voiceRecorder.state==="recording"){ stopAndSendVoice(); return; }
+      const txt=document.getElementById("messageInput").value.trim();
+      if(txt) sendTextMessage(); else startQuickVoice();
     };
 
+    async function startQuickVoice(){
+      if(!activeRoom) return;
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        voiceChunks=[]; voiceCancelled=false;
+        const opts=MediaRecorder.isTypeSupported("audio/webm")?{mimeType:"audio/webm",audioBitsPerSecond:16000}:{};
+        voiceRecorder=new MediaRecorder(stream,opts); voiceStart=Date.now();
+        voiceRecorder.ondataavailable=e=>{if(e.data.size>0)voiceChunks.push(e.data);};
+        voiceRecorder.onstop=()=>{
+          clearInterval(voiceTickTimer); stream.getTracks().forEach(t=>t.stop());
+          document.getElementById("recBar").classList.remove("active");
+          document.getElementById("composerPill").style.display="flex";
+          updateSendMicBtn();
+          if(voiceCancelled) return;
+          const dur=Math.max(1,Math.round((Date.now()-voiceStart)/1000)), rd=new FileReader();
+          rd.onloadend=async()=>{ if(activeRoom&&rd.result) await pushEncryptedPayload(activeRoom,{type:"voice",audioData:rd.result,durationSec:dur},`🎤 Voice (${dur}s)`); };
+          rd.readAsDataURL(new Blob(voiceChunks,{type:voiceRecorder.mimeType||"audio/webm"}));
+        };
+        voiceRecorder.start();
+        document.getElementById("composerPill").style.display="none";
+        document.getElementById("recBar").classList.add("active");
+        document.getElementById("recTimerText").textContent="0:00";
+        updateSendMicBtn();
+        voiceTickTimer=setInterval(()=>{
+          const s=Math.round((Date.now()-voiceStart)/1000);
+          document.getElementById("recTimerText").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+          if(s>=30 && voiceRecorder?.state==="recording") stopAndSendVoice();
+        },400);
+      }catch(_){ showToast("Voice note ke liye Microphone Allow karein!"); }
+    }
+    function stopAndSendVoice(){ voiceCancelled=false; if(voiceRecorder?.state==="recording") voiceRecorder.stop(); }
+    window.cancelQuickVoice=()=>{ voiceCancelled=true; if(voiceRecorder?.state==="recording") voiceRecorder.stop(); };
+    window.playVoiceMsg=id=>{ const m=currentMessages[id]; if(m?.audioData) new Audio(m.audioData).play().catch(()=>{}); };
+
+    // ==========================================
+    // MESSAGES, BOMB, DOODLE, CAPSULE, GAME, WATCH
+    // ==========================================
     window.toggleBombMode=()=>{ bombMode=!bombMode; document.getElementById("bombBanner").classList.toggle("show",bombMode); document.getElementById("plusTray").classList.remove("open"); };
     window.revealBombMsg=id=>{
       if(revealedBombs[id]!==undefined) return; revealedBombs[id]=10; renderMessagesList(Object.values(currentMessages));
@@ -770,7 +921,11 @@
     };
     window.ghostDeleteSelectedMsg=async()=>{ closeModal("msgActionModal"); if(activeRoom&&selectedMsgId){await deleteDoc(doc(db,"chats",activeRoom.roomId,"messages",selectedMsgId)).catch(()=>{}); showToast("🗑️ Deleted!");} };
 
-    window.sendMessage=async e=>{ e.preventDefault(); if(!activeRoom)return; const i=document.getElementById("messageInput"), t=i.value.trim(); if(!t)return; i.value=""; const b=bombMode; if(bombMode)toggleBombMode(); await pushEncryptedPayload(activeRoom,{text:t,isBomb:b},b?"💣 Bomb":"🔒 Encrypted"); };
+    async function sendTextMessage(){
+      if(!activeRoom)return; const i=document.getElementById("messageInput"), t=i.value.trim(); if(!t)return;
+      i.value=""; updateSendMicBtn(); const b=bombMode; if(bombMode)toggleBombMode();
+      await pushEncryptedPayload(activeRoom,{text:t,isBomb:b},b?"💣 Bomb":"🔒 Encrypted");
+    }
     window.sendBlast=async()=>{ document.getElementById("plusTray").classList.remove("open"); if(!activeRoom)return; launchFireworks(6); playTone(880,.2,"triangle"); await pushEncryptedPayload(activeRoom,{type:"blast",text:"🎉 Fireworks!"},"🎉 Fireworks!"); };
     window.sendSfx=async(s,l)=>{ closeModal("sfxModal"); if(!activeRoom)return; triggerSfxEffect(s); await pushEncryptedPayload(activeRoom,{type:"sfx",sfxName:s,text:l},l); };
     window.toggleCustomCapsuleTime=()=>{ document.getElementById("customCapsuleWrap").style.display=document.getElementById("capsuleDelay").value==="custom"?"block":"none"; };
@@ -787,8 +942,8 @@
         const rk=await getRoomCryptoKey(room), enc=await encryptWithAes(rk,payload);
         await addDoc(collection(db,"chats",id,"messages"),{senderUsername:currentUser.username,senderName:currentUser.displayName,enc:enc.enc,iv:enc.iv,createdAt:serverTimestamp()});
         if(!room.isGroup&&room.peerUsername){
-          await setDoc(doc(db,"inboxes",currentUser.username,"rooms",id),{roomId:id,title:room.title,peerUsername:room.peerUsername,isGroup:false,color:room.color||pickColor(room.peerUsername),lastMsg:preview,unread:false,updatedAt:serverTimestamp()},{merge:true});
-          await setDoc(doc(db,"inboxes",room.peerUsername,"rooms",id),{roomId:id,title:currentUser.displayName,peerUsername:currentUser.username,isGroup:false,color:currentUser.color,lastMsg:preview,unread:true,updatedAt:serverTimestamp()},{merge:true});
+          await setDoc(doc(db,"inboxes",currentUser.username,"rooms",id),{roomId:id,title:room.title,peerUsername:room.peerUsername,isGroup:false,color:room.color||pickColor(room.peerUsername),photoUrl:room.photoUrl||"",lastMsg:preview,unread:false,updatedAt:serverTimestamp()},{merge:true});
+          await setDoc(doc(db,"inboxes",room.peerUsername,"rooms",id),{roomId:id,title:currentUser.displayName,peerUsername:currentUser.username,isGroup:false,color:currentUser.color,photoUrl:currentUser.photoUrl||"",lastMsg:preview,unread:true,updatedAt:serverTimestamp()},{merge:true});
         } else {
           await setDoc(doc(db,"inboxes",currentUser.username,"rooms",id),{roomId:id,title:room.title,isGroup:true,groupCode:room.groupCode||"",color:room.color||"#8b5cf6",lastMsg:`${currentUser.displayName}: ${preview}`,unread:false,updatedAt:serverTimestamp()},{merge:true});
         }
@@ -804,34 +959,6 @@
     window.clearDoodle=()=>dX.clearRect(0,0,dC.width,dC.height);
     window.openDoodleModal=()=>{document.getElementById("plusTray").classList.remove("open");clearDoodle();openModal("doodleModal");};
     window.sendDoodle=async()=>{if(!activeRoom)return;const d=dC.toDataURL("image/webp",.65);closeModal("doodleModal");await pushEncryptedPayload(activeRoom,{type:"doodle",imageData:d},"🎨 Drawing");};
-
-    let rStart=0, rDur=3;
-    window.openVoiceModal=()=>{document.getElementById("plusTray").classList.remove("open");recordedAudioUrl=null;document.getElementById("btnSendVoice").disabled=true;document.getElementById("voiceRecStatus").textContent="Tap to record (max 20s)";document.getElementById("btnRecVoice").textContent="🎙️ Start Recording";openModal("voiceModal");};
-    window.toggleVoiceRecording=async()=>{
-      const btn=document.getElementById("btnRecVoice"), st=document.getElementById("voiceRecStatus");
-      if(mediaRecorder&&mediaRecorder.state==="recording"){clearTimeout(voiceStopTimer);mediaRecorder.stop();return;}
-      try{
-        const s=await navigator.mediaDevices.getUserMedia({audio:true}); voiceChunks=[];
-        const o=MediaRecorder.isTypeSupported("audio/webm")?{mimeType:"audio/webm",audioBitsPerSecond:16000}:{};
-        mediaRecorder=new MediaRecorder(s,o); rStart=Date.now();
-        mediaRecorder.ondataavailable=e=>{if(e.data.size>0)voiceChunks.push(e.data);};
-        mediaRecorder.onstop=()=>{
-          s.getTracks().forEach(t=>t.stop()); rDur=Math.max(1,Math.round((Date.now()-rStart)/1000));
-          const rd=new FileReader(); rd.onloadend=()=>{recordedAudioUrl=rd.result;btn.textContent="🎙️ Re-Record";st.textContent=`✅ Recorded (${rDur}s)!`;document.getElementById("btnSendVoice").disabled=false;};
-          rd.readAsDataURL(new Blob(voiceChunks,{type:mediaRecorder.mimeType||"audio/webm"}));
-        };
-        mediaRecorder.start(); btn.textContent="⏹ Stop"; st.textContent="🔴 Recording...";
-        voiceStopTimer=setTimeout(()=>{if(mediaRecorder?.state==="recording")mediaRecorder.stop();},20000);
-      }catch(_){st.textContent="Mic Allow karein!";}
-    };
-    window.sendVoiceNote=async()=>{if(!activeRoom||!recordedAudioUrl)return;const fx=document.getElementById("voiceEffectSelect").value,d=recordedAudioUrl;recordedAudioUrl=null;closeModal("voiceModal");await pushEncryptedPayload(activeRoom,{type:"voice",audioData:d,voiceEffect:fx,durationSec:rDur},"🎙️ Voice");};
-    window.playVoiceMsg=id=>{
-      const m=currentMessages[id]; if(!m||!m.audioData)return; const a=new Audio(m.audioData);
-      a.preservesPitch=false; a.mozPreservesPitch=false; a.webkitPreservesPitch=false;
-      if(m.voiceEffect==="deep")a.playbackRate=.72; else if(m.voiceEffect==="chipmunk")a.playbackRate=1.48;
-      else if(m.voiceEffect==="robot"){a.playbackRate=.92; try{const c=new(window.AudioContext||window.webkitAudioContext)(),s=c.createMediaElementSource(a),o=c.createOscillator(),g=c.createGain();o.frequency.value=38;o.connect(g.gain);s.connect(g);g.connect(c.destination);o.start();a.onended=()=>{try{o.stop();c.close();}catch(_){}};}catch(_){}}
-      a.play().catch(()=>{});
-    };
 
     function subscribeRoomMeta(id){
       if(unsubGame)unsubGame(); if(unsubWatch)unsubWatch();
@@ -871,18 +998,19 @@
         if(d.status==="ringing"&&d.tsMs&&(Date.now()-d.tsMs<45000)){
           if(activeCallId||pendingIncomingCall?.callId===d.callId)return; pendingIncomingCall=d;
           document.getElementById("incCallerName").textContent=d.callerName||d.callerUsername;
-          document.getElementById("incAvatar").textContent=(d.callerName||"?")[0].toUpperCase();
-          document.getElementById("incAvatar").style.background=d.callerColor||"#3b82f6";
+          const ia=document.getElementById("incAvatar"); ia.style.background=d.callerColor||"#3b82f6"; ia.innerHTML=avatarHtml(d.callerPhoto,d.callerName);
           document.getElementById("incCallTypeText").textContent=d.type==="video"?"📹 Video Call...":"📞 Voice Call...";
           openModal("incomingCallModal"); startRingtone(true);
         } else if(d.status!=="ringing"&&pendingIncomingCall?.callId===d.callId){ stopRingtone(); pendingIncomingCall=null; closeModal("incomingCallModal"); }
       });
     }
     function startCallTimer(){ let sec=0; clearInterval(callSecondsTimer); callSecondsTimer=setInterval(()=>{sec++;document.getElementById("callStatusText").textContent=`Connected • ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;},1000); }
-    function openCallScreenUI(n,c,t,st){
+    function openCallScreenUI(n,c,photo,t,st){
       isMicMuted=false; isCamOff=false; document.getElementById("btnMuteMic").classList.remove("muted"); document.getElementById("btnMuteMic").textContent="🎤";
       document.getElementById("btnToggleCam").style.display=t==="video"?"flex":"none";
-      document.getElementById("callPeerName").textContent=n; document.getElementById("callAvatarBig").textContent=(n||"?")[0].toUpperCase(); document.getElementById("callAvatarBig").style.background=c||"#00a884"; document.getElementById("callStatusText").textContent=st;
+      document.getElementById("callPeerName").textContent=n;
+      const ca=document.getElementById("callAvatarBig"); ca.style.background=c||"#00a884"; ca.innerHTML=avatarHtml(photo,n);
+      document.getElementById("callStatusText").textContent=st;
       document.getElementById("remoteVideo").classList.toggle("show",t==="video"); document.getElementById("localVideo").classList.toggle("show",t==="video");
       document.getElementById("callTopInfo").style.display="block"; document.getElementById("callScreen").classList.add("active");
     }
@@ -890,7 +1018,7 @@
       if(!activeRoom||activeRoom.isGroup||!activeRoom.peerUsername)return;
       try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:"user"}:false});}catch(_){alert("Mic/Camera Allow karein!");return;}
       activeCallPeer=activeRoom.peerUsername; const cr=doc(collection(db,"calls")); activeCallId=cr.id;
-      openCallScreenUI(activeRoom.title,activeRoom.color,type,"Ringing..."); startRingtone(false);
+      openCallScreenUI(activeRoom.title,activeRoom.color,activeRoom.photoUrl,type,"Ringing..."); startRingtone(false);
       pc=new RTCPeerConnection(ICE_SERVERS); remoteStream=new MediaStream();
       localStream.getTracks().forEach(t=>pc.addTrack(t,localStream)); document.getElementById("localVideo").srcObject=localStream; document.getElementById("remoteVideo").srcObject=remoteStream;
       pc.ontrack=e=>e.streams[0].getTracks().forEach(t=>remoteStream.addTrack(t));
@@ -898,7 +1026,7 @@
       pc.onicecandidate=e=>{if(e.candidate)addDoc(oc,e.candidate.toJSON()).catch(()=>{});};
       const od=await pc.createOffer(); await pc.setLocalDescription(od);
       await setDoc(cr,{callerUsername:currentUser.username,callerName:currentUser.displayName,calleeUsername:activeCallPeer,type,status:"ringing",offer:{sdp:od.sdp,type:od.type},createdAt:serverTimestamp()});
-      await setDoc(doc(db,"incomingCalls",activeCallPeer),{callId:activeCallId,callerUsername:currentUser.username,callerName:currentUser.displayName,callerColor:currentUser.color,type,status:"ringing",tsMs:Date.now()});
+      await setDoc(doc(db,"incomingCalls",activeCallPeer),{callId:activeCallId,callerUsername:currentUser.username,callerName:currentUser.displayName,callerColor:currentUser.color,callerPhoto:currentUser.photoUrl||"",type,status:"ringing",tsMs:Date.now()});
       let rs=false; const pi=[];
       unsubCallDoc=onSnapshot(cr,async s=>{
         const d=s.data(); if(!d)return;
@@ -913,7 +1041,7 @@
     window.acceptIncomingCall=async()=>{
       if(!pendingIncomingCall)return; const info=pendingIncomingCall; stopRingtone(); pendingIncomingCall=null; closeModal("incomingCallModal");
       try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:info.type==="video"?{facingMode:"user"}:false});}catch(_){alert("Mic/Camera Allow karein!");return;}
-      activeCallId=info.callId; activeCallPeer=info.callerUsername; openCallScreenUI(info.callerName||info.callerUsername,info.callerColor,info.type,"Connecting...");
+      activeCallId=info.callId; activeCallPeer=info.callerUsername; openCallScreenUI(info.callerName||info.callerUsername,info.callerColor,info.callerPhoto,info.type,"Connecting...");
       const cr=doc(db,"calls",activeCallId), snap=await getDoc(cr); if(!snap.exists()||snap.data().status!=="ringing"){hangUpCall(true);return;}
       pc=new RTCPeerConnection(ICE_SERVERS); remoteStream=new MediaStream();
       localStream.getTracks().forEach(t=>pc.addTrack(t,localStream)); document.getElementById("localVideo").srcObject=localStream; document.getElementById("remoteVideo").srcObject=remoteStream;
@@ -950,16 +1078,16 @@
       if(unsubDirectory)unsubDirectory();
       unsubDirectory=onSnapshot(query(collection(db,"users"),limit(100)),s=>{
         const o=s.docs.map(d=>d.data()).filter(u=>u.username&&u.username!==currentUser.username).sort((a,b)=>(b.online?1:0)-(a.online?1:0));
-        dir.innerHTML=o.length===0?`<div style="padding:12px;color:var(--muted);font-size:.84rem;">Abhi koi aur user nahi!</div>`:o.map(u=>`<div class="user-pick-row" onclick="launchDmWith('${escapeHtml(u.username)}','${escapeHtml(u.displayName||u.username)}','${escapeHtml(u.color||"#3b82f6")}')"><div><strong>${escapeHtml(u.displayName||u.username)}</strong> <span style="font-size:.78rem;color:var(--muted);">@${escapeHtml(u.username)}</span></div><span style="font-size:.76rem;color:${u.online?"#22c55e":"var(--muted)"};">${u.online?"● Online":"Offline"}</span></div>`).join("");
+        dir.innerHTML=o.length===0?`<div style="padding:12px;color:var(--muted);font-size:.84rem;">Abhi koi aur user nahi!</div>`:o.map(u=>`<div class="user-pick-row" onclick="launchDmWith('${escapeHtml(u.username)}','${escapeHtml(u.displayName||u.username)}','${escapeHtml(u.color||"#3b82f6")}','${escapeHtml(u.photoUrl||"")}')"><div style="display:flex;align-items:center;gap:9px;"><div class="avatar" style="width:32px;height:32px;font-size:.78rem;background:${u.color||"#3b82f6"}">${avatarHtml(u.photoUrl,u.displayName||u.username)}</div><div><strong>${escapeHtml(u.displayName||u.username)}</strong> <span style="font-size:.76rem;color:var(--muted);">@${escapeHtml(u.username)}</span></div></div><span style="font-size:.76rem;color:${u.online?"#22c55e":"var(--muted)"};">${u.online?"● Online":"Offline"}</span></div>`).join("");
       },()=>{dir.innerHTML=`<div style="padding:12px;color:var(--muted);">Unable to load.</div>`;});
     };
     window.closeNewChatModal=()=>{ if(unsubDirectory){unsubDirectory();unsubDirectory=null;} closeModal("newChatModal"); };
-    window.launchDmWith=(pu,pn,c)=>{ closeNewChatModal(); openChatRoom({roomId:[currentUser.username,pu].sort().join("__"),title:pn,peerUsername:pu,isGroup:false,color:c}); };
+    window.launchDmWith=(pu,pn,c,ph="")=>{ closeNewChatModal(); openChatRoom({roomId:[currentUser.username,pu].sort().join("__"),title:pn,peerUsername:pu,isGroup:false,color:c,photoUrl:ph}); };
     window.startDmByUsername=async e=>{
       e.preventDefault(); const err=document.getElementById("dmError"); err.textContent="";
       const t=cleanHandle(document.getElementById("dmTargetInput").value); if(!t||t===currentUser.username){err.textContent="Sahi username daalein.";return;}
       const s=await getDoc(doc(db,"users",t)); if(!s.exists()){err.textContent=`@${t} nahi mila!`;return;}
-      const u=s.data(); document.getElementById("dmTargetInput").value=""; launchDmWith(u.username,u.displayName||u.username,u.color||pickColor(u.username));
+      const u=s.data(); document.getElementById("dmTargetInput").value=""; launchDmWith(u.username,u.displayName||u.username,u.color||pickColor(u.username),u.photoUrl||"");
     };
     window.openGroupModal=()=>openModal("groupModal");
     window.joinOrCreateGroup=async e=>{
@@ -969,8 +1097,8 @@
       document.getElementById("groupNameInput").value=""; document.getElementById("groupCodeInput").value=""; closeModal("groupModal"); openChatRoom(ro);
     };
     window.shareRaabtaLink=async()=>{
-      const m=`Raabta 3.1 Private Encrypted Chat & Calls — Mera username: @${currentUser.username} — ${location.href}`;
-      if(navigator.share){try{await navigator.share({title:"Raabta 3.1",text:m,url:location.href});return;}catch(_){}}
+      const m=`Raabta Private Encrypted Chat, Voice & Calls — Mera username: @${currentUser.username} — ${location.href}`;
+      if(navigator.share){try{await navigator.share({title:"Raabta",text:m,url:location.href});return;}catch(_){}}
       try{await navigator.clipboard.writeText(m);showToast("Link copied!");}catch(_){}
     };
 
