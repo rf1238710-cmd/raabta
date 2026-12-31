@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,8 +15,8 @@
     @keyframes recPulse { 0%,100%{opacity:1} 50%{opacity:.45} }
     @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(0,168,132,.55)} 70%{box-shadow:0 0 0 22px rgba(0,168,132,0)} 100%{box-shadow:0 0 0 0 rgba(0,168,132,0)} }
     #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:120; }
-    body.privacy-blur .chat-list, body.privacy-blur .messages-wrap { filter:blur(9px); transition:filter .2s; }
-    body.privacy-blur .chat-list:hover, body.privacy-blur .messages-wrap:hover { filter:blur(2px); }
+    body.privacy-blur .chat-list, body.privacy-blur .messages-wrap, body.privacy-blur .status-strip { filter:blur(9px); transition:filter .2s; }
+    body.privacy-blur .chat-list:hover, body.privacy-blur .messages-wrap:hover, body.privacy-blur .status-strip:hover { filter:blur(2px); }
 
     .auth-screen { height:100%; display:flex; align-items:center; justify-content:center; padding:16px; background:radial-gradient(circle at top,#102a27 0%,var(--bg) 60%); overflow-y:auto; }
     .auth-card { width:100%; max-width:400px; background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:24px 20px; box-shadow:0 20px 50px rgba(0,0,0,.55); }
@@ -54,6 +53,16 @@
     .icon-btn.on { background:rgba(168,85,247,.28); border-color:#a855f7; color:#e9d5ff; }
     .icon-btn.blur-on { background:rgba(245,158,11,.25); border-color:var(--gold); color:#fde68a; }
     .call-action-btn { background:rgba(0,168,132,.14); border:1px solid rgba(0,168,132,.45); color:#6ee7b7; padding:6px 9px; border-radius:8px; font-size:.88rem; cursor:pointer; }
+
+    /* Status strip */
+    .status-strip { display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--border); background:#0e171d; overflow-x:auto; }
+    .status-chip { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; flex-shrink:0; width:58px; }
+    .status-ring { width:46px; height:46px; border-radius:50%; padding:2px; border:2px dashed var(--muted); display:flex; align-items:center; justify-content:center; }
+    .status-ring.has-status { border:2px solid var(--accent); }
+    .status-ring-inner { width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem; overflow:hidden; background:var(--panel-2); }
+    .status-ring-inner img { width:100%; height:100%; object-fit:cover; }
+    .status-chip span { font-size:.67rem; color:var(--muted); width:100%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
     .search-bar { padding:8px 12px; border-bottom:1px solid var(--border); }
     .chat-list { flex:1; overflow-y:auto; }
     .chat-item { display:flex; align-items:center; gap:11px; padding:11px 13px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.04); }
@@ -111,7 +120,6 @@
     .plus-tray { display:none; background:var(--panel); border-top:1px solid var(--border); padding:8px 12px; gap:7px; flex-wrap:wrap; }
     .plus-tray.open { display:flex; }
 
-    /* WhatsApp Style Composer */
     .composer { background:var(--panel); padding:8px 10px; display:flex; align-items:center; gap:7px; border-top:1px solid var(--border); }
     .composer-pill { flex:1; display:flex; align-items:center; background:var(--panel-2); border:1px solid #2a3942; border-radius:999px; padding:4px 6px 4px 12px; min-width:0; gap:6px; }
     .composer-pill input { flex:1; background:transparent; border:none; color:var(--text); padding:6px 0; font-size:.94rem; min-width:0; }
@@ -136,9 +144,9 @@
     .avatar-lg { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:900; color:#fff; overflow:hidden; flex-shrink:0; }
     .avatar-lg img { width:100%; height:100%; object-fit:cover; }
     .secret-key-box { background:#0b141a; border:2px dashed var(--accent); border-radius:12px; padding:10px; text-align:center; font-size:1.15rem; font-weight:900; letter-spacing:2px; color:#6ee7b7; margin:8px 0; }
-    .user-pick-list { max-height:220px; overflow-y:auto; margin-top:10px; border:1px solid var(--border); border-radius:10px; }
-    .user-pick-row { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.05); cursor:pointer; }
-    .user-pick-row:hover { background:var(--panel-2); }
+
+    .status-viewer-media { width:100%; max-height:300px; border-radius:12px; object-fit:cover; background:#081016; margin-bottom:12px; }
+    .status-text-card { background:linear-gradient(135deg,#0f3d33,#13232c); border:1px solid rgba(0,168,132,.35); border-radius:14px; padding:26px 18px; text-align:center; font-size:1.15rem; font-weight:700; margin-bottom:12px; word-break:break-word; }
 
     #doodleCanvas { width:100%; height:210px; background:#081016; border:1px solid #2c414f; border-radius:12px; touch-action:none; cursor:crosshair; }
     .color-row { display:flex; gap:8px; align-items:center; margin:10px 0; flex-wrap:wrap; }
@@ -195,7 +203,7 @@
           <input type="text" id="authName" class="input" placeholder="e.g. Farhan" maxlength="24" />
         </div>
         <div class="form-group">
-          <label>Unique Username (a-z, 0-9, bina space ke)</label>
+          <label>Unique Username (a-z, 0-9, no spaces)</label>
           <input type="text" id="authUsername" class="input" placeholder="e.g. farhan_pk99" required maxlength="24" />
         </div>
         <div class="form-group">
@@ -203,13 +211,13 @@
           <input type="password" id="authPin" class="input" placeholder="Min 6 characters (e.g. farhan@99)" required minlength="4" maxlength="32" />
         </div>
         <div class="form-group" id="authSecretKeyGroup" style="display:none;">
-          <label>🔑 Secret Device Key (Naye phone se login ke liye)</label>
+          <label>Secret Device Key (for new device login)</label>
           <input type="text" id="authSecretKeyInput" class="input" placeholder="e.g. RB-7K9M-2X4P" maxlength="20" />
         </div>
         <div class="err-text" id="authError"></div>
-        <button type="submit" class="btn-primary" id="authBtn">Login →</button>
+        <button type="submit" class="btn-primary" id="authBtn">Login -></button>
       </form>
-      <div class="e2e-pill">🛡️ Har Account Par Unique Username + Strong Password + Secret Key Lock Hai!</div>
+      <div class="e2e-pill">Private accounts with username search only & 24h statuses.</div>
     </div>
   </div>
 
@@ -221,15 +229,19 @@
           <div class="me-text"><strong id="myDisplayName">Farhan</strong><span id="myHandle">@farhan</span></div>
         </div>
         <div class="icon-actions">
-          <button class="icon-btn" id="btnGhost" onclick="toggleGhostMode()" title="Ghost Mode">👻</button>
-          <button class="icon-btn" id="btnBlur" onclick="togglePrivacyBlur()" title="Privacy Blur">👀</button>
-          <button class="icon-btn" onclick="openCalcDisguise()" title="Calculator Lock">🧮</button>
-          <button class="icon-btn" onclick="openProfileModal()" title="Edit Profile, Pic & Username">⚙️</button>
+          <button class="icon-btn" id="btnGhost" onclick="toggleGhostMode()" title="Ghost Mode">G</button>
+          <button class="icon-btn" id="btnBlur" onclick="togglePrivacyBlur()" title="Privacy Blur">B</button>
+          <button class="icon-btn" onclick="openCalcDisguise()" title="Calculator Lock">Calc</button>
+          <button class="icon-btn" onclick="openProfileModal()" title="Profile Settings">Set</button>
           <button class="icon-btn" onclick="openNewChatModal()">+Chat</button>
           <button class="icon-btn" onclick="openGroupModal()">+Grp</button>
-          <button class="icon-btn" onclick="logout()" title="Logout">⎋</button>
+          <button class="icon-btn" onclick="logout()" title="Logout">Out</button>
         </div>
       </div>
+
+      <!-- 24-Hour Status Strip -->
+      <div class="status-strip" id="statusStrip"></div>
+
       <div class="search-bar"><input type="text" id="searchChatsInput" class="input" style="padding:8px 12px;font-size:.84rem;" placeholder="Search your private chats..." oninput="renderChatList()" /></div>
       <div class="chat-list" id="chatList"></div>
     </aside>
@@ -238,71 +250,110 @@
       <div class="empty-chat" id="emptyChatView">
         <div style="font-size:3rem;margin-bottom:10px;">🔒</div>
         <h2 style="color:var(--text);margin-bottom:6px;">100% Private Encrypted Chats</h2>
-        <p style="max-width:340px;font-size:.88rem;margin-bottom:16px;">Chat, Real 🎤 Voice Notes, Voice/Video Calls, Games aur Watch Party — sab private!</p>
-        <button class="btn-primary" style="max-width:220px;" onclick="openNewChatModal()">+ Start Private Chat</button>
+        <p style="max-width:340px;font-size:.88rem;margin-bottom:16px;">Search a friend by exact username to start a private chat. Member directory is hidden for privacy.</p>
+        <button class="btn-primary" style="max-width:220px;" onclick="openNewChatModal()">+ Search & Start Chat</button>
       </div>
 
       <div id="activeChatView" style="display:none;flex-direction:column;height:100%;">
         <div class="chat-header">
           <div class="chat-header-left">
-            <button class="back-btn" onclick="closeActiveChatMobile()">←</button>
+            <button class="back-btn" onclick="closeActiveChatMobile()"><-</button>
             <div class="avatar" id="peerAvatar" style="background:#3b82f6;">?</div>
             <div class="chat-header-title"><strong id="activeChatTitle">Friend</strong><small id="activeChatSubtitle">@username</small></div>
           </div>
           <div class="icon-actions">
-            <button class="call-action-btn" id="btnVoiceCall" onclick="startCall('audio')" style="display:none;" title="Voice Call">📞</button>
-            <button class="call-action-btn" id="btnVideoCall" onclick="startCall('video')" style="display:none;" title="Video Call">📹</button>
-            <button class="icon-btn" onclick="toggleExtrasDrawer()">✨ Tools</button>
-            <button class="icon-btn" onclick="togglePrivacyBlur()" title="Quick Blur">👀</button>
+            <button class="call-action-btn" id="btnVoiceCall" onclick="startCall('audio')" style="display:none;" title="Voice Call">Call</button>
+            <button class="call-action-btn" id="btnVideoCall" onclick="startCall('video')" style="display:none;" title="Video Call">Video</button>
+            <button class="icon-btn" onclick="toggleExtrasDrawer()">Tools</button>
+            <button class="icon-btn" onclick="togglePrivacyBlur()" title="Quick Blur">Blur</button>
           </div>
         </div>
-        <div class="e2e-banner">🔐 Messages & Voice Notes in this chat are AES-256 encrypted.</div>
+        <div class="e2e-banner">Messages & voice notes in this chat are AES-256 encrypted.</div>
         <div class="extras-drawer" id="extrasDrawer">
-          <button class="icon-btn" onclick="toggleGameBox()">🎮 Tic-Tac-Toe</button>
-          <button class="icon-btn" onclick="openModal('watchModal')">📺 Watch YouTube</button>
-          <button class="icon-btn" onclick="openModal('sfxModal')">🔊 Sound & ⚡ Shake</button>
-          <button class="icon-btn" onclick="shareRaabtaLink()">📲 Share App</button>
+          <button class="icon-btn" onclick="toggleGameBox()">Tic-Tac-Toe</button>
+          <button class="icon-btn" onclick="openModal('watchModal')">Watch YouTube</button>
+          <button class="icon-btn" onclick="openModal('sfxModal')">Sound & Shake</button>
+          <button class="icon-btn" onclick="shareRaabtaLink()">Share App</button>
         </div>
         <div class="watch-box" id="watchBox">
-          <div class="watch-top"><span id="watchLabel">📺 Watching Together</span><button class="icon-btn" onclick="closeWatchTogether()">✖ Close</button></div>
+          <div class="watch-top"><span id="watchLabel">Watching Together</span><button class="icon-btn" onclick="closeWatchTogether()">Close</button></div>
           <div class="watch-frame-wrap"><iframe id="watchIframe" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
         </div>
         <div class="game-box" id="gameBox">
-          <div class="game-top"><strong id="gameStatusText">🎮 Tic-Tac-Toe</strong><div style="display:flex;gap:6px;"><button class="icon-btn" onclick="resetGame()">🔄 New</button><button class="icon-btn" onclick="closeGameBox()">✖</button></div></div>
+          <div class="game-top"><strong id="gameStatusText">Tic-Tac-Toe</strong><div style="display:flex;gap:6px;"><button class="icon-btn" onclick="resetGame()">New</button><button class="icon-btn" onclick="closeGameBox()">Close</button></div></div>
           <div class="ttt-grid" id="tttGrid"></div>
         </div>
         <div class="messages-wrap" id="messagesWrap"></div>
-        <div class="mode-banner" id="bombBanner"><span>💣 <strong>10s Bomb Mode ON:</strong> Padhne ke 10s baad delete hoga!</span><button class="icon-btn" onclick="toggleBombMode()">Off</button></div>
+        <div class="mode-banner" id="bombBanner"><span><strong>10s Bomb Mode ON:</strong> Auto-deletes 10s after reading.</span><button class="icon-btn" onclick="toggleBombMode()">Off</button></div>
         <div class="plus-tray" id="plusTray">
-          <button class="icon-btn" onclick="toggleBombMode()">💣 10s Bomb</button>
-          <button class="icon-btn" onclick="openModal('capsuleModal')">⏳ Time Capsule</button>
-          <button class="icon-btn" onclick="openDoodleModal()">🎨 Draw Doodle</button>
-          <button class="icon-btn" onclick="sendBlast()">🎉 Fireworks Blast</button>
+          <button class="icon-btn" onclick="toggleBombMode()">10s Bomb</button>
+          <button class="icon-btn" onclick="openModal('capsuleModal')">Time Capsule</button>
+          <button class="icon-btn" onclick="openDoodleModal()">Draw Doodle</button>
+          <button class="icon-btn" onclick="sendBlast()">Fireworks</button>
         </div>
         <form class="composer" onsubmit="handleComposerSubmit(event)">
-          <button type="button" class="icon-btn" style="font-size:1.1rem;padding:8px 10px;" onclick="togglePlusTray()" title="More">➕</button>
+          <button type="button" class="icon-btn" style="font-size:1.1rem;padding:8px 10px;" onclick="togglePlusTray()" title="More">+</button>
           <div class="composer-pill" id="composerPill">
             <input type="text" id="messageInput" placeholder="Message" autocomplete="off" oninput="updateSendMicBtn()" />
           </div>
           <div class="rec-bar" id="recBar">
             <span><span class="rec-dot"></span><span id="recTimerText">0:00</span></span>
-            <button type="button" class="icon-btn" style="padding:3px 9px;" onclick="cancelQuickVoice()">✖ Cancel</button>
+            <button type="button" class="icon-btn" style="padding:3px 9px;" onclick="cancelQuickVoice()">Cancel</button>
           </div>
-          <button type="button" class="wa-action-btn" id="waActionBtn" onclick="onWaActionClick()" title="Voice Note / Send">🎤</button>
+          <button type="button" class="wa-action-btn" id="waActionBtn" onclick="onWaActionClick()" title="Voice Note / Send">Mic</button>
         </form>
       </div>
     </main>
   </div>
 
+  <!-- POST 24H STATUS MODAL -->
+  <div class="modal-backdrop" id="postStatusModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Post 24h Status</h3><button class="icon-btn" onclick="closeModal('postStatusModal')">X</button></div>
+      <form onsubmit="submitStatus(event)">
+        <div class="form-group">
+          <label>Status Text (optional if image selected)</label>
+          <input type="text" id="statusTextInput" class="input" placeholder="What's on your mind?" maxlength="180" />
+        </div>
+        <div class="form-group">
+          <label>Status Image (optional)</label>
+          <input type="file" id="statusImageInput" class="input" accept="image/*" onchange="previewStatusImage(event)" />
+        </div>
+        <img id="statusPreviewImg" class="status-viewer-media" style="display:none;" alt="Status preview" />
+        <div class="err-text" id="statusError"></div>
+        <button type="submit" class="btn-primary" id="btnPostStatus">Share Status (24h)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW STATUS MODAL -->
+  <div class="modal-backdrop" id="viewStatusModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="statusViewerName">User</strong>
+          <div id="statusViewerMeta" style="font-size:.74rem;color:var(--muted);"></div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('viewStatusModal')">X</button>
+      </div>
+      <div id="statusViewerBody"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="icon-btn" style="flex:1;" onclick="prevStatusItem()">Prev</button>
+        <button class="icon-btn" style="flex:1;" onclick="nextStatusItem()">Next</button>
+        <button class="icon-btn" id="btnDeleteMyStatus" style="display:none;border-color:#ef4444;color:#fca5a5;" onclick="deleteCurrentStatus()">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PROFILE, PIC, USERNAME & SECURITY MODAL -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
-      <div class="modal-header"><h3>⚙️ Profile, Pic & Security</h3><button class="icon-btn" onclick="closeModal('profileModal')">✕</button></div>
+      <div class="modal-header"><h3>Profile, Pic & Security</h3><button class="icon-btn" onclick="closeModal('profileModal')">X</button></div>
       <div class="profile-pic-edit">
         <div class="avatar-lg" id="profAvatarPreview" style="background:var(--accent);">?</div>
         <div style="flex:1;">
           <label class="btn-primary" style="display:inline-block;width:auto;padding:8px 14px;font-size:.82rem;">
-            📷 Choose Profile Pic
+            Choose Profile Pic
             <input type="file" id="profPicInput" accept="image/*" style="display:none;" onchange="handleProfilePicChange(event)" />
           </label>
           <button type="button" class="icon-btn" style="margin-left:6px;" onclick="removeProfilePic()">Remove</button>
@@ -310,17 +361,17 @@
       </div>
       <form onsubmit="saveProfileChanges(event)">
         <div class="form-group"><label>Display Name</label><input type="text" id="profDisplayName" class="input" required maxlength="24" /></div>
-        <div class="form-group"><label>Username (@handle — change karne par chats migrate hongi)</label><input type="text" id="profUsername" class="input" required maxlength="24" /></div>
+        <div class="form-group"><label>Username (@handle)</label><input type="text" id="profUsername" class="input" required maxlength="24" /></div>
         <div class="err-text" id="profError"></div>
-        <button type="submit" class="btn-primary" id="btnSaveProf" style="margin-bottom:14px;">💾 Save Name & Username</button>
+        <button type="submit" class="btn-primary" id="btnSaveProf" style="margin-bottom:14px;">Save Name & Username</button>
       </form>
       <div style="border-top:1px solid var(--border);padding-top:12px;">
-        <p style="font-size:.78rem;color:var(--muted);">🔑 <strong>Secret Key</strong> (Naye phone se login karne ke liye):</p>
+        <p style="font-size:.78rem;color:var(--muted);"><strong>Secret Key</strong> (for new device login):</p>
         <div class="secret-key-box" id="mySecretKeyDisplay">RB-XXXX-XXXX</div>
-        <button class="icon-btn" style="width:100%;padding:9px;margin-bottom:12px;" onclick="copyMySecretKey()">📋 Copy Secret Key</button>
+        <button class="icon-btn" style="width:100%;padding:9px;margin-bottom:12px;" onclick="copyMySecretKey()">Copy Secret Key</button>
         <form onsubmit="changeMyPassword(event)">
           <div class="form-group"><label>New Strong Password (min 6 chars)</label><input type="password" id="newStrongPass" class="input" placeholder="e.g. farhan@2026" required minlength="6" maxlength="32" /></div>
-          <button type="submit" class="icon-btn" style="width:100%;padding:9px;">🔄 Update Password</button>
+          <button type="submit" class="icon-btn" style="width:100%;padding:9px;">Update Password</button>
         </form>
       </div>
     </div>
@@ -328,7 +379,7 @@
 
   <div class="modal-backdrop" id="msgActionModal">
     <div class="modal" style="max-width:340px;">
-      <div class="modal-header"><h3>Message Options</h3><button class="icon-btn" onclick="closeModal('msgActionModal')">✕</button></div>
+      <div class="modal-header"><h3>Message Options</h3><button class="icon-btn" onclick="closeModal('msgActionModal')">X</button></div>
       <div style="display:flex;justify-content:space-around;font-size:1.5rem;margin-bottom:14px;">
         <button class="icon-btn" style="font-size:1.3rem;" onclick="reactToSelectedMsg('❤️')">❤️</button>
         <button class="icon-btn" style="font-size:1.3rem;" onclick="reactToSelectedMsg('😂')">😂</button>
@@ -337,15 +388,15 @@
         <button class="icon-btn" style="font-size:1.3rem;" onclick="reactToSelectedMsg('🏏')">🏏</button>
       </div>
       <div id="myMsgOnlyActions" style="display:none;flex-direction:column;gap:8px;">
-        <button class="btn-primary" onclick="editSelectedMsg()">✏️ Edit Message</button>
-        <button class="icon-btn" style="background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5;padding:10px;" onclick="ghostDeleteSelectedMsg()">🗑️ Ghost Delete (No Trace!)</button>
+        <button class="btn-primary" onclick="editSelectedMsg()">Edit Message</button>
+        <button class="icon-btn" style="background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5;padding:10px;" onclick="ghostDeleteSelectedMsg()">Ghost Delete</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="doodleModal">
     <div class="modal">
-      <div class="modal-header"><h3>🎨 Draw Doodle</h3><button class="icon-btn" onclick="closeModal('doodleModal')">✕</button></div>
+      <div class="modal-header"><h3>Draw Doodle</h3><button class="icon-btn" onclick="closeModal('doodleModal')">X</button></div>
       <canvas id="doodleCanvas" width="360" height="210"></canvas>
       <div class="color-row">
         <button class="color-swatch active" style="background:#00a884;" onclick="setPenColor('#00a884',this)"></button>
@@ -353,64 +404,66 @@
         <button class="color-swatch" style="background:#f59e0b;" onclick="setPenColor('#f59e0b',this)"></button>
         <button class="color-swatch" style="background:#ef4444;" onclick="setPenColor('#ef4444',this)"></button>
         <button class="color-swatch" style="background:#3b82f6;" onclick="setPenColor('#3b82f6',this)"></button>
-        <button class="icon-btn" style="margin-left:auto;" onclick="clearDoodle()">🧹 Clear</button>
+        <button class="icon-btn" style="margin-left:auto;" onclick="clearDoodle()">Clear</button>
       </div>
-      <button class="btn-primary" onclick="sendDoodle()">➤ Send Drawing</button>
+      <button class="btn-primary" onclick="sendDoodle()">Send Drawing</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="capsuleModal">
     <div class="modal">
-      <div class="modal-header"><h3>⏳ Time-Capsule Message</h3><button class="icon-btn" onclick="closeModal('capsuleModal')">✕</button></div>
+      <div class="modal-header"><h3>Time-Capsule Message</h3><button class="icon-btn" onclick="closeModal('capsuleModal')">X</button></div>
       <form onsubmit="sendTimeCapsule(event)">
         <div class="form-group"><label>Secret Message</label><input type="text" id="capsuleText" class="input" placeholder="e.g. Happy New Year!" required maxlength="200" /></div>
         <div class="form-group"><label>Unlock After</label>
           <select id="capsuleDelay" class="input" onchange="toggleCustomCapsuleTime()"><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="300">5 Minutes</option><option value="3600">1 Hour</option><option value="custom">Pick Date & Time</option></select>
         </div>
         <div class="form-group" id="customCapsuleWrap" style="display:none;"><label>Exact Date & Time</label><input type="datetime-local" id="capsuleCustomDt" class="input" /></div>
-        <button type="submit" class="btn-primary">🔒 Lock & Send Capsule</button>
+        <button type="submit" class="btn-primary">Lock & Send Capsule</button>
       </form>
     </div>
   </div>
 
   <div class="modal-backdrop" id="watchModal">
     <div class="modal">
-      <div class="modal-header"><h3>📺 Watch YouTube Together</h3><button class="icon-btn" onclick="closeModal('watchModal')">✕</button></div>
+      <div class="modal-header"><h3>Watch YouTube Together</h3><button class="icon-btn" onclick="closeModal('watchModal')">X</button></div>
       <form onsubmit="startWatchTogether(event)">
         <div class="form-group"><label>YouTube Link</label><input type="text" id="ytLinkInput" class="input" placeholder="https://www.youtube.com/watch?v=..." required /></div>
-        <button type="submit" class="btn-primary">▶ Open Video</button>
+        <button type="submit" class="btn-primary">Open Video</button>
       </form>
     </div>
   </div>
 
   <div class="modal-backdrop" id="sfxModal">
     <div class="modal" style="max-width:340px;">
-      <div class="modal-header"><h3>🔊 Soundboard & Shake</h3><button class="icon-btn" onclick="closeModal('sfxModal')">✕</button></div>
+      <div class="modal-header"><h3>Soundboard & Shake</h3><button class="icon-btn" onclick="closeModal('sfxModal')">X</button></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn-primary" onclick="sendSfx('shake','⚡ Nudge Shake!')">⚡ Shake Screen</button>
-        <button class="icon-btn" style="padding:11px;" onclick="sendSfx('horn','📣 Sixer Horn!')">📣 Air Horn</button>
-        <button class="icon-btn" style="padding:11px;" onclick="sendSfx('clap','👏 Claps!')">👏 Applause</button>
-        <button class="icon-btn" style="padding:11px;" onclick="sendSfx('siren','🚨 Alert Siren!')">🚨 Siren</button>
+        <button class="btn-primary" onclick="sendSfx('shake','Nudge Shake!')">Shake Screen</button>
+        <button class="icon-btn" style="padding:11px;" onclick="sendSfx('horn','Sixer Horn!')">Air Horn</button>
+        <button class="icon-btn" style="padding:11px;" onclick="sendSfx('clap','Claps!')">Applause</button>
+        <button class="icon-btn" style="padding:11px;" onclick="sendSfx('siren','Alert Siren!')">Siren</button>
       </div>
     </div>
   </div>
 
+  <!-- PRIVACY-SAFE NEW CHAT MODAL (EXACT USERNAME SEARCH ONLY) -->
   <div class="modal-backdrop" id="newChatModal">
     <div class="modal">
-      <div class="modal-header"><h3>💬 Start Private Chat</h3><button class="icon-btn" onclick="closeNewChatModal()">✕</button></div>
+      <div class="modal-header"><h3>Search & Start Private Chat</h3><button class="icon-btn" onclick="closeNewChatModal()">X</button></div>
       <form onsubmit="startDmByUsername(event)">
-        <div class="form-group"><label>Friend's Username (bina @ ke)</label><input type="text" id="dmTargetInput" class="input" placeholder="e.g. raja" required /></div>
+        <div class="form-group"><label>Exact Username (without @)</label><input type="text" id="dmTargetInput" class="input" placeholder="e.g. raja_99" required /></div>
         <div class="err-text" id="dmError"></div>
         <button type="submit" class="btn-primary">Open Encrypted Chat</button>
       </form>
-      <div style="margin-top:14px;font-size:.76rem;color:var(--muted);font-weight:700;">REGISTERED MEMBERS (LIVE):</div>
-      <div class="user-pick-list" id="usersDirectoryList"></div>
+      <p style="margin-top:12px;font-size:.76rem;color:var(--muted);line-height:1.4;">
+        For privacy, the full list of registered users is hidden. Only users who match the exact username you type will open.
+      </p>
     </div>
   </div>
 
   <div class="modal-backdrop" id="groupModal">
     <div class="modal">
-      <div class="modal-header"><h3>👥 Secret Group</h3><button class="icon-btn" onclick="closeModal('groupModal')">✕</button></div>
+      <div class="modal-header"><h3>Secret Group</h3><button class="icon-btn" onclick="closeModal('groupModal')">X</button></div>
       <form onsubmit="joinOrCreateGroup(event)">
         <div class="form-group"><label>Group Name</label><input type="text" id="groupNameInput" class="input" placeholder="e.g. Family Group" required maxlength="28" /></div>
         <div class="form-group"><label>Secret Group Code</label><input type="text" id="groupCodeInput" class="input" placeholder="e.g. fam7860" required maxlength="20" /></div>
@@ -423,8 +476,8 @@
     <div class="calc-box">
       <div class="calc-display" id="calcDisplay">0</div>
       <div class="calc-grid">
-        <button class="calc-btn op" onclick="calcClear()">C</button><button class="calc-btn op" onclick="calcBack()">⌫</button><button class="calc-btn op" onclick="calcPress('/')">÷</button><button class="calc-btn op" onclick="calcPress('*')">×</button>
-        <button class="calc-btn" onclick="calcPress('7')">7</button><button class="calc-btn" onclick="calcPress('8')">8</button><button class="calc-btn" onclick="calcPress('9')">9</button><button class="calc-btn op" onclick="calcPress('-')">−</button>
+        <button class="calc-btn op" onclick="calcClear()">C</button><button class="calc-btn op" onclick="calcBack()">DEL</button><button class="calc-btn op" onclick="calcPress('/')">/</button><button class="calc-btn op" onclick="calcPress('*')">*</button>
+        <button class="calc-btn" onclick="calcPress('7')">7</button><button class="calc-btn" onclick="calcPress('8')">8</button><button class="calc-btn" onclick="calcPress('9')">9</button><button class="calc-btn op" onclick="calcPress('-')">-</button>
         <button class="calc-btn" onclick="calcPress('4')">4</button><button class="calc-btn" onclick="calcPress('5')">5</button><button class="calc-btn" onclick="calcPress('6')">6</button><button class="calc-btn op" onclick="calcPress('+')">+</button>
         <button class="calc-btn" onclick="calcPress('1')">1</button><button class="calc-btn" onclick="calcPress('2')">2</button><button class="calc-btn" onclick="calcPress('3')">3</button><button class="calc-btn eq" style="grid-row:span 2;" onclick="calcEquals()">=</button>
         <button class="calc-btn" style="grid-column:span 2;" onclick="calcPress('0')">0</button><button class="calc-btn" onclick="calcPress('.')">.</button>
@@ -436,9 +489,9 @@
     <video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video>
     <div class="call-top-info" id="callTopInfo"><div class="call-avatar-big" id="callAvatarBig" style="background:var(--accent);">?</div><div class="call-name" id="callPeerName">Friend</div><div class="call-status" id="callStatusText">Calling...</div></div>
     <div class="call-controls">
-      <button class="c-btn" id="btnMuteMic" onclick="toggleMic()">🎤</button>
-      <button class="c-btn" id="btnToggleCam" onclick="toggleCam()" style="display:none;">📷</button>
-      <button class="c-btn end" onclick="hangUpCall(false)">📵</button>
+      <button class="c-btn" id="btnMuteMic" onclick="toggleMic()">Mic</button>
+      <button class="c-btn" id="btnToggleCam" onclick="toggleCam()" style="display:none;">Cam</button>
+      <button class="c-btn end" onclick="hangUpCall(false)">End</button>
     </div>
   </div>
 
@@ -447,7 +500,7 @@
       <div class="call-avatar-big" id="incAvatar" style="background:#3b82f6;">?</div>
       <h2 id="incCallerName" style="font-size:1.35rem;margin-bottom:4px;">Friend</h2>
       <p id="incCallTypeText" style="color:#6ee7b7;font-size:.9rem;font-weight:700;">Incoming Call...</p>
-      <div class="incoming-actions"><button class="c-btn end" onclick="rejectIncomingCall()">✖</button><button class="c-btn accept" onclick="acceptIncomingCall()">📞</button></div>
+      <div class="incoming-actions"><button class="c-btn end" onclick="rejectIncomingCall()">No</button><button class="c-btn accept" onclick="acceptIncomingCall()">Yes</button></div>
     </div>
   </div>
 
@@ -455,7 +508,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limitToLast, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBgvp5CaBW3bLX57wYcVtvczJqpZ77yQEY",
@@ -475,11 +528,12 @@
     const WEAK_PASSWORDS = new Set(["1122","1234","0000","123456","112233","654321","password","12345678"]);
 
     let authMode="login", currentUser=null, inboxRooms=[], renderedRoomsMap={}, currentMessages={}, activeRoom=null, selectedMsgId=null;
-    let unsubInbox=null, unsubMessages=null, unsubPeerStatus=null, unsubIncomingCall=null, unsubGame=null, unsubWatch=null, unsubDirectory=null, initialLoadDone=false;
+    let unsubInbox=null, unsubMessages=null, unsubPeerStatus=null, unsubIncomingCall=null, unsubGame=null, unsubWatch=null, unsubStatuses=null, initialLoadDone=false;
     let ghostMode=false, privacyBlur=false, bombMode=false, revealedBombs={}, bombTimers={}, roomAesKeysCache={}, failedAttempts=0, lockUntilMs=0;
     let pc=null, localStream=null, remoteStream=null, activeCallId=null, activeCallPeer=null, pendingIncomingCall=null;
     let unsubCallDoc=null, unsubOfferIce=null, unsubAnswerIce=null, ringtoneTimer=null, callSecondsTimer=null, isMicMuted=false, isCamOff=false;
     let voiceRecorder=null, voiceChunks=[], voiceStart=0, voiceTickTimer=null, voiceCancelled=false;
+    let activeStatuses=[], viewerList=[], viewerIndex=0, draftStatusImage="";
 
     function bufToB64(b){ const u=new Uint8Array(b); let s=""; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); }
     function b64ToBuf(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u.buffer; }
@@ -555,7 +609,7 @@
     (function anim(){ fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height); fxP=fxP.filter(p=>p.a>.04); fxP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.a*=.95;fxCtx.globalAlpha=p.a;fxCtx.fillStyle=p.c;fxCtx.beginPath();fxCtx.arc(p.x,p.y,3,0,Math.PI*2);fxCtx.fill();}); fxCtx.globalAlpha=1; requestAnimationFrame(anim); })();
 
     // ==========================================
-    // AUTH & PROFILE EDIT (PIC + NAME + USERNAME)
+    // AUTH & PROFILE EDIT
     // ==========================================
     window.switchAuthTab = (m) => {
       authMode=m;
@@ -564,24 +618,24 @@
       document.getElementById("authNameGroup").style.display=m==="signup"?"block":"none";
       document.getElementById("authName").required=m==="signup";
       document.getElementById("authSecretKeyGroup").style.display="none";
-      document.getElementById("authPassLabel").textContent=m==="signup"?"Strong Password (min 6 chars, e.g. farhan@98)":"Password";
-      document.getElementById("authBtn").textContent=m==="signup"?"Create Secure Account →":"Login →";
+      document.getElementById("authPassLabel").textContent=m==="signup"?"Strong Password (min 6 chars)":"Password";
+      document.getElementById("authBtn").textContent=m==="signup"?"Create Secure Account ->":"Login ->";
       document.getElementById("authError").textContent="";
     };
 
     window.handleAuth = async (e) => {
       e.preventDefault();
       const err=document.getElementById("authError"), btn=document.getElementById("authBtn"); err.textContent="";
-      if(Date.now()<lockUntilMs){ err.textContent=`Zyada ghalat tries! ${Math.ceil((lockUntilMs-Date.now())/1000)}s baad try karein.`; return; }
+      if(Date.now()<lockUntilMs){ err.textContent=`Too many attempts. Retry in ${Math.ceil((lockUntilMs-Date.now())/1000)}s.`; return; }
       const displayName=document.getElementById("authName").value.trim(), username=cleanHandle(document.getElementById("authUsername").value), pass=document.getElementById("authPin").value.trim(), enteredKey=document.getElementById("authSecretKeyInput").value.trim().toUpperCase();
-      if(username.length<3){ err.textContent="Username kam se kam 3 letters/numbers ka rakhein."; return; }
-      if(authMode==="signup" && (pass.length<6 || WEAK_PASSWORDS.has(pass.toLowerCase()))){ err.textContent="Kamzor password! Min 6 characters ka strong password rakhein (1122/123456 nahi)."; return; }
+      if(username.length<3){ err.textContent="Username must be at least 3 characters."; return; }
+      if(authMode==="signup" && (pass.length<6 || WEAK_PASSWORDS.has(pass.toLowerCase()))){ err.textContent="Use a stronger password (at least 6 characters)."; return; }
 
       btn.disabled=true; btn.textContent="Checking...";
       try{
         const uRef=doc(db,"users",username), snap=await getDoc(uRef);
         if(authMode==="signup"){
-          if(snap.exists()){ const sug=`${username}_${Math.floor(100+Math.random()*899)}`; document.getElementById("authUsername").value=sug; err.textContent=`@${username} pehle se kisi aur ka hai! Hum ne naya unique username bhar diya: @${sug} — ab dobara button dabayein.`; return; }
+          if(snap.exists()){ const sug=`${username}_${Math.floor(100+Math.random()*899)}`; document.getElementById("authUsername").value=sug; err.textContent=`@${username} is taken. Suggested: @${sug}. Submit again.`; return; }
           const color=pickColor(username), keys=await createUserKeypair(username,pass), passHash=await sha256Hex(`${username}:${pass}`), secretKey=generateSecretKey(), secretKeyHash=await sha256Hex(secretKey);
           await setDoc(uRef,{username,displayName,passHash,secretKeyHash,color,photoUrl:"",pubKey:keys.pubJwk,encPrivKey:keys.encPrivKey,encPrivIv:keys.encPrivIv,online:true,createdAt:serverTimestamp(),lastSeen:serverTimestamp()});
           saveDeviceKey(username,secretKey);
@@ -589,9 +643,9 @@
           localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
           enterApp(true);
         } else {
-          if(!snap.exists()){ err.textContent=`@${username} nahi mila! 'New Account' se banayein.`; return; }
+          if(!snap.exists()){ err.textContent=`@${username} not found. Create a new account.`; return; }
           const data=snap.data(), expectedHash=await sha256Hex(`${username}:${pass}`), passOk=data.passHash?(data.passHash===expectedHash):(data.pin===pass);
-          if(!passOk){ failedAttempts++; if(failedAttempts>=3){lockUntilMs=Date.now()+60000; failedAttempts=0;} err.textContent="Password ghalat hai!"; return; }
+          if(!passOk){ failedAttempts++; if(failedAttempts>=3){lockUntilMs=Date.now()+60000; failedAttempts=0;} err.textContent="Incorrect password."; return; }
           failedAttempts=0;
 
           const devKeys=getDeviceKeys(); let activeKey=devKeys[username]||"";
@@ -599,7 +653,7 @@
             const cand=enteredKey||activeKey, candHash=cand?await sha256Hex(cand):"";
             if(candHash!==data.secretKeyHash){
               document.getElementById("authSecretKeyGroup").style.display="block";
-              err.textContent=enteredKey?"Secret Key ghalat hai!":"Naya phone detect hua! Login ke liye apni Secret Key (RB-XXXX-XXXX) daalein.";
+              err.textContent=enteredKey?"Invalid Secret Key.":"New device detected. Enter your Secret Key (RB-XXXX-XXXX).";
               return;
             }
             activeKey=cand; saveDeviceKey(username,activeKey);
@@ -618,7 +672,7 @@
           enterApp(!data.secretKeyHash);
         }
       } catch(ex){ err.textContent="Error: "+ex.message; }
-      finally{ btn.disabled=false; btn.textContent=authMode==="signup"?"Create Secure Account →":"Login →"; }
+      finally{ btn.disabled=false; btn.textContent=authMode==="signup"?"Create Secure Account ->":"Login ->"; }
     };
 
     async function ensureUpgraded(){
@@ -653,7 +707,7 @@
       refreshMyHeaderUI();
       setDoc(doc(db,"users",currentUser.username),{online:!ghostMode,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
       addEventListener("beforeunload",()=>{ if(currentUser) setDoc(doc(db,"users",currentUser.username),{online:false,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{}); });
-      subscribeInbox(); subscribeIncomingCalls();
+      subscribeInbox(); subscribeIncomingCalls(); subscribeStatuses();
       if(showProf) openProfileModal(); else ensureUpgraded();
     }
 
@@ -681,7 +735,7 @@
           currentUser.photoUrl=photoUrl; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
           refreshMyHeaderUI();
           document.getElementById("profAvatarPreview").innerHTML=avatarHtml(photoUrl,currentUser.displayName);
-          showToast("✅ Profile pic updated!");
+          showToast("Profile pic updated.");
         };
         img.src=rd.result;
       };
@@ -693,7 +747,7 @@
       currentUser.photoUrl=""; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
       refreshMyHeaderUI();
       document.getElementById("profAvatarPreview").innerHTML=avatarHtml("",currentUser.displayName);
-      showToast("Profile pic removed!");
+      showToast("Profile pic removed.");
     };
 
     window.saveProfileChanges=async e=>{
@@ -701,7 +755,7 @@
       const err=document.getElementById("profError"), btn=document.getElementById("btnSaveProf"); err.textContent="";
       const newName=document.getElementById("profDisplayName").value.trim();
       const newUser=cleanHandle(document.getElementById("profUsername").value);
-      if(!newName||newUser.length<3){ err.textContent="Name aur kam se kam 3 chars ka username likhein."; return; }
+      if(!newName||newUser.length<3){ err.textContent="Enter a name and username (3+ chars)."; return; }
       btn.disabled=true; btn.textContent="Saving...";
       try{
         if(newUser===currentUser.username){
@@ -709,7 +763,7 @@
           currentUser.displayName=newName;
         } else {
           const check=await getDoc(doc(db,"users",newUser));
-          if(check.exists()){ err.textContent=`@${newUser} pehle se kisi aur ne liya hua hai!`; return; }
+          if(check.exists()){ err.textContent=`@${newUser} is already taken.`; return; }
           const oldUser=currentUser.username, pass=currentUser.pin||"123456";
           const passHash=await sha256Hex(`${newUser}:${pass}`), sk=currentUser.secretKey||generateSecretKey(), skHash=await sha256Hex(sk);
           const wk=await deriveKeyFromSecret(`${newUser}:${pass}`,"raabta_wrap_v3"), wr=await encryptWithAes(wk,currentUser.privJwk);
@@ -717,33 +771,32 @@
             username:newUser,displayName:newName,passHash,secretKeyHash:skHash,color:currentUser.color,photoUrl:currentUser.photoUrl||"",
             pubKey:currentUser.pubJwk,encPrivKey:wr.enc,encPrivIv:wr.iv,online:true,createdAt:serverTimestamp(),lastSeen:serverTimestamp()
           });
-          // Copy inbox list to new username
           const oldInbox=await getDocs(collection(db,"inboxes",oldUser,"rooms"));
           for(const d of oldInbox.docs){ await setDoc(doc(db,"inboxes",newUser,"rooms",d.id),d.data()); }
           await deleteDoc(doc(db,"users",oldUser)).catch(()=>{});
           saveDeviceKey(newUser,sk);
           currentUser={...currentUser,username:newUser,displayName:newName,secretKey:sk};
-          subscribeInbox(); subscribeIncomingCalls();
+          subscribeInbox(); subscribeIncomingCalls(); subscribeStatuses();
         }
         localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
-        refreshMyHeaderUI(); closeModal("profileModal"); showToast("✅ Profile updated!");
+        refreshMyHeaderUI(); closeModal("profileModal"); showToast("Profile updated.");
       }catch(ex){ err.textContent="Error: "+ex.message; }
-      finally{ btn.disabled=false; btn.textContent="💾 Save Name & Username"; }
+      finally{ btn.disabled=false; btn.textContent="Save Name & Username"; }
     };
 
-    window.copyMySecretKey=async()=>{ const s=document.getElementById("mySecretKeyDisplay").textContent; try{await navigator.clipboard.writeText(s); showToast("Secret Key copied!");}catch(_){prompt("Save Key:",s);} };
+    window.copyMySecretKey=async()=>{ const s=document.getElementById("mySecretKeyDisplay").textContent; try{await navigator.clipboard.writeText(s); showToast("Secret Key copied.");}catch(_){prompt("Save Key:",s);} };
     window.changeMyPassword=async e=>{
       e.preventDefault(); const np=document.getElementById("newStrongPass").value.trim();
-      if(np.length<6||WEAK_PASSWORDS.has(np.toLowerCase())){alert("Min 6 chars strong password rakhein!");return;}
+      if(np.length<6||WEAK_PASSWORDS.has(np.toLowerCase())){alert("Use at least 6 characters.");return;}
       const ph=await sha256Hex(`${currentUser.username}:${np}`), wk=await deriveKeyFromSecret(`${currentUser.username}:${np}`,"raabta_wrap_v3"), wr=await encryptWithAes(wk,currentUser.privJwk);
       await updateDoc(doc(db,"users",currentUser.username),{passHash:ph,pin:null,encPrivKey:wr.enc,encPrivIv:wr.iv});
       currentUser.pin=np; localStorage.setItem(USER_STORE_KEY,JSON.stringify(currentUser));
-      document.getElementById("newStrongPass").value=""; showToast("✅ Password updated!");
+      document.getElementById("newStrongPass").value=""; showToast("Password updated.");
     };
     window.logout=()=>{
-      if(!confirm("Logout karna chahte hain?")) return;
-      [unsubInbox,unsubMessages,unsubPeerStatus,unsubIncomingCall,unsubGame,unsubWatch,unsubDirectory].forEach(u=>u&&u());
-      localStorage.removeItem(USER_STORE_KEY); currentUser=null; activeRoom=null; inboxRooms=[]; roomAesKeysCache={};
+      if(!confirm("Logout now?")) return;
+      [unsubInbox,unsubMessages,unsubPeerStatus,unsubIncomingCall,unsubGame,unsubWatch,unsubStatuses].forEach(u=>u&&u());
+      localStorage.removeItem(USER_STORE_KEY); currentUser=null; activeRoom=null; inboxRooms=[]; activeStatuses=[]; roomAesKeysCache={};
       document.getElementById("activeChatView").style.display="none"; document.getElementById("emptyChatView").style.display="flex";
       document.getElementById("appShell").classList.remove("active"); document.getElementById("authScreen").style.display="flex"; switchAuthTab("login");
     };
@@ -751,12 +804,12 @@
     window.toggleGhostMode=()=>{
       ghostMode=!ghostMode; document.getElementById("btnGhost").classList.toggle("on",ghostMode); refreshMyHeaderUI();
       if(currentUser) setDoc(doc(db,"users",currentUser.username),{online:!ghostMode,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
-      showToast(ghostMode?"👻 Ghost Mode ON":"🟢 Online Mode");
+      showToast(ghostMode?"Ghost Mode ON":"Online Mode");
     };
     window.togglePrivacyBlur=()=>{ privacyBlur=!privacyBlur; document.body.classList.toggle("privacy-blur",privacyBlur); document.getElementById("btnBlur").classList.toggle("blur-on",privacyBlur); };
 
     let calcExpr="";
-    window.openCalcDisguise=()=>{ calcExpr=""; document.getElementById("calcDisplay").textContent="0"; document.getElementById("calcOverlay").classList.add("open"); showToast("Unlock: Password likh kar = dabayein"); };
+    window.openCalcDisguise=()=>{ calcExpr=""; document.getElementById("calcDisplay").textContent="0"; document.getElementById("calcOverlay").classList.add("open"); showToast("Type your password and press ="); };
     window.calcPress=c=>{ calcExpr+=c; document.getElementById("calcDisplay").textContent=calcExpr; };
     window.calcClear=()=>{ calcExpr=""; document.getElementById("calcDisplay").textContent="0"; };
     window.calcBack=()=>{ calcExpr=calcExpr.slice(0,-1); document.getElementById("calcDisplay").textContent=calcExpr||"0"; };
@@ -767,12 +820,162 @@
     };
 
     // ==========================================
+    // 24-HOUR STATUS FEATURE
+    // ==========================================
+    function subscribeStatuses(){
+      if(unsubStatuses) unsubStatuses();
+      unsubStatuses=onSnapshot(query(collection(db,"statuses"),where("expiresAtMs",">",Date.now())),snap=>{
+        const now=Date.now();
+        activeStatuses=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.expiresAtMs>now).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+        renderStatusStrip();
+      },()=>{ renderStatusStrip(); });
+    }
+
+    function getAllowedStatusUsers(){
+      const set=new Set([currentUser.username]);
+      inboxRooms.forEach(r=>{ if(!r.isGroup && r.peerUsername) set.add(r.peerUsername); });
+      return set;
+    }
+
+    function renderStatusStrip(){
+      if(!currentUser) return;
+      const strip=document.getElementById("statusStrip");
+      const allowed=getAllowedStatusUsers();
+      const visible=activeStatuses.filter(s=>allowed.has(s.username));
+      const myList=visible.filter(s=>s.username===currentUser.username);
+
+      const grouped=new Map();
+      visible.filter(s=>s.username!==currentUser.username).forEach(s=>{
+        if(!grouped.has(s.username)) grouped.set(s.username,[]);
+        grouped.get(s.username).push(s);
+      });
+
+      let html=`
+        <div class="status-chip" onclick="openPostStatusModal()">
+          <div class="status-ring ${myList.length?"has-status":""}">
+            <div class="status-ring-inner">${avatarHtml(currentUser.photoUrl,"+")}</div>
+          </div>
+          <span>+ Status</span>
+        </div>
+      `;
+
+      if(myList.length){
+        html+=`
+          <div class="status-chip" onclick="openStatusViewer('${escapeHtml(currentUser.username)}')">
+            <div class="status-ring has-status">
+              <div class="status-ring-inner">${avatarHtml(currentUser.photoUrl,currentUser.displayName)}</div>
+            </div>
+            <span>My (${myList.length})</span>
+          </div>
+        `;
+      }
+
+      grouped.forEach((items, uname)=>{
+        const first=items[0];
+        html+=`
+          <div class="status-chip" onclick="openStatusViewer('${escapeHtml(uname)}')">
+            <div class="status-ring has-status">
+              <div class="status-ring-inner">${avatarHtml(first.photoUrl,first.displayName)}</div>
+            </div>
+            <span>${escapeHtml(first.displayName||uname)}</span>
+          </div>
+        `;
+      });
+
+      strip.innerHTML=html;
+    }
+
+    window.openPostStatusModal=()=>{
+      draftStatusImage="";
+      document.getElementById("statusTextInput").value="";
+      document.getElementById("statusImageInput").value="";
+      document.getElementById("statusPreviewImg").style.display="none";
+      document.getElementById("statusError").textContent="";
+      openModal("postStatusModal");
+    };
+
+    window.previewStatusImage=e=>{
+      const file=e.target.files?.[0]; if(!file) return;
+      const img=new Image(), rd=new FileReader();
+      rd.onload=()=>{
+        img.onload=()=>{
+          const maxW=640, scale=Math.min(1,maxW/img.width);
+          const c=document.createElement("canvas");
+          c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          draftStatusImage=c.toDataURL("image/jpeg",0.72);
+          const prev=document.getElementById("statusPreviewImg");
+          prev.src=draftStatusImage; prev.style.display="block";
+        };
+        img.src=rd.result;
+      };
+      rd.readAsDataURL(file);
+    };
+
+    window.submitStatus=async e=>{
+      e.preventDefault();
+      const err=document.getElementById("statusError"), btn=document.getElementById("btnPostStatus");
+      err.textContent="";
+      const text=document.getElementById("statusTextInput").value.trim();
+      if(!text && !draftStatusImage){ err.textContent="Add text or select an image."; return; }
+      btn.disabled=true; btn.textContent="Posting...";
+      try{
+        const now=Date.now();
+        await addDoc(collection(db,"statuses"),{
+          username:currentUser.username,
+          displayName:currentUser.displayName,
+          photoUrl:currentUser.photoUrl||"",
+          text,
+          imageUrl:draftStatusImage||"",
+          createdAtMs:now,
+          expiresAtMs:now+24*60*60*1000,
+          createdAt:serverTimestamp()
+        });
+        closeModal("postStatusModal");
+        showToast("Status shared for 24 hours.");
+      }catch(ex){ err.textContent="Error: "+ex.message; }
+      finally{ btn.disabled=false; btn.textContent="Share Status (24h)"; }
+    };
+
+    window.openStatusViewer=username=>{
+      const allowed=getAllowedStatusUsers();
+      const list=activeStatuses.filter(s=>s.username===username && allowed.has(s.username) && s.expiresAtMs>Date.now());
+      if(!list.length){ showToast("Status expired."); return; }
+      viewerList=list; viewerIndex=0;
+      renderStatusViewer();
+      openModal("viewStatusModal");
+    };
+
+    function renderStatusViewer(){
+      const item=viewerList[viewerIndex]; if(!item) return;
+      document.getElementById("statusViewerName").textContent=`${item.displayName||item.username} (@${item.username})`;
+      const remHrs=Math.max(1,Math.ceil((item.expiresAtMs-Date.now())/(60*60*1000)));
+      document.getElementById("statusViewerMeta").textContent=`${viewerIndex+1}/${viewerList.length} • Expires in ~${remHrs}h`;
+      let body="";
+      if(item.imageUrl) body+=`<img class="status-viewer-media" src="${escapeHtml(item.imageUrl)}" alt="Status"/>`;
+      if(item.text) body+=`<div class="status-text-card">${escapeHtml(item.text)}</div>`;
+      document.getElementById("statusViewerBody").innerHTML=body;
+      document.getElementById("btnDeleteMyStatus").style.display=item.username===currentUser.username?"inline-block":"none";
+    }
+
+    window.prevStatusItem=()=>{ if(viewerIndex>0){ viewerIndex--; renderStatusViewer(); } };
+    window.nextStatusItem=()=>{ if(viewerIndex<viewerList.length-1){ viewerIndex++; renderStatusViewer(); } else closeModal("viewStatusModal"); };
+    window.deleteCurrentStatus=async()=>{
+      const item=viewerList[viewerIndex]; if(!item||item.username!==currentUser.username) return;
+      await deleteDoc(doc(db,"statuses",item.id)).catch(()=>{});
+      closeModal("viewStatusModal");
+      showToast("Status deleted.");
+    };
+
+    // ==========================================
     // PRIVATE INBOX & CHAT ROOMS
     // ==========================================
     function subscribeInbox(){
       if(unsubInbox) unsubInbox();
       unsubInbox=onSnapshot(query(collection(db,"inboxes",currentUser.username,"rooms"),orderBy("updatedAt","desc")),s=>{
-        inboxRooms=s.docs.map(d=>({id:d.id,...d.data()})); renderChatList();
+        inboxRooms=s.docs.map(d=>({id:d.id,...d.data()}));
+        renderChatList();
+        renderStatusStrip();
       });
       renderChatList();
     }
@@ -781,8 +984,8 @@
       const f=document.getElementById("searchChatsInput").value.trim().toLowerCase(), el=document.getElementById("chatList");
       const list=inboxRooms.filter(r=>(r.title||"").toLowerCase().includes(f)||(r.peerUsername||"").toLowerCase().includes(f));
       renderedRoomsMap={}; list.forEach(r=>renderedRoomsMap[r.roomId]=r);
-      if(!list.length){ el.innerHTML=`<div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:.84rem;">Abhi koi private chat nahi.<br/><br/>Upar <strong>+Chat</strong> se dost ko message karein!</div>`; return; }
-      el.innerHTML=list.map(r=>`<div class="chat-item ${activeRoom?.roomId===r.roomId?"active":""}" onclick="openRoomById('${escapeHtml(r.roomId)}')"><div class="avatar" style="background:${r.color||pickColor(r.roomId)}">${avatarHtml(r.photoUrl,r.title)}</div><div class="chat-item-body"><div class="chat-item-top"><strong>${escapeHtml(r.title||r.roomId)}</strong><span class="chat-time">${formatTime(r.updatedAt)}</span></div><div class="chat-item-bottom"><span class="chat-preview">${escapeHtml(r.lastMsg||"🔒 Encrypted")}</span>${r.unread?`<span class="unread-badge">NEW</span>`:""}</div></div></div>`).join("");
+      if(!list.length){ el.innerHTML=`<div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:.84rem;">No private chats yet.<br/><br/>Tap <strong>+Chat</strong> and search by exact username.</div>`; return; }
+      el.innerHTML=list.map(r=>`<div class="chat-item ${activeRoom?.roomId===r.roomId?"active":""}" onclick="openRoomById('${escapeHtml(r.roomId)}')"><div class="avatar" style="background:${r.color||pickColor(r.roomId)}">${avatarHtml(r.photoUrl,r.title)}</div><div class="chat-item-body"><div class="chat-item-top"><strong>${escapeHtml(r.title||r.roomId)}</strong><span class="chat-time">${formatTime(r.updatedAt)}</span></div><div class="chat-item-bottom"><span class="chat-preview">${escapeHtml(r.lastMsg||"Encrypted")}</span>${r.unread?`<span class="unread-badge">NEW</span>`:""}</div></div></div>`).join("");
     };
 
     window.openChatRoom=async(room)=>{
@@ -800,7 +1003,7 @@
         unsubPeerStatus=onSnapshot(doc(db,"users",room.peerUsername),s=>{
           if(s.exists()){
             const u=s.data();
-            document.getElementById("activeChatSubtitle").textContent=u.online?"● Online":`Last seen ${formatTime(u.lastSeen)||"recently"}`;
+            document.getElementById("activeChatSubtitle").textContent=u.online?"Online":`Last seen ${formatTime(u.lastSeen)||"recently"}`;
             if(u.photoUrl!==room.photoUrl){ room.photoUrl=u.photoUrl||""; pAv.innerHTML=avatarHtml(room.photoUrl,room.title); }
           }
         });
@@ -813,7 +1016,7 @@
           const raw={id:d.id,...d.data()};
           if(raw.enc && raw.iv){
             try{return {...raw,...(await decryptWithAes(rKey,raw.enc,raw.iv))};}
-            catch(_){ try{const fk=await deriveKeyFromSecret(`dm_${room.roomId}`,"raabta_room_v3"); return {...raw,...(await decryptWithAes(fk,raw.enc,raw.iv))};}catch(__){return {...raw,text:"🔒 Encrypted message"};} }
+            catch(_){ try{const fk=await deriveKeyFromSecret(`dm_${room.roomId}`,"raabta_room_v3"); return {...raw,...(await decryptWithAes(fk,raw.enc,raw.iv))};}catch(__){return {...raw,text:"Encrypted message"};} }
           }
           return raw;
         }));
@@ -833,14 +1036,14 @@
 
     function renderMessagesList(msgs){
       const w=document.getElementById("messagesWrap");
-      if(!msgs.length){ w.innerHTML=`<div style="text-align:center;color:var(--muted);margin-top:40px;font-size:.86rem;">End-to-end encrypted chat shuru! 👋</div>`; return; }
+      if(!msgs.length){ w.innerHTML=`<div style="text-align:center;color:var(--muted);margin-top:40px;font-size:.86rem;">End-to-end encrypted chat ready.</div>`; return; }
       const now=Date.now();
       w.innerHTML=msgs.map(m=>{
         const out=m.senderUsername===currentUser.username; let b="", ec="";
         if(m.type==="doodle") b=`<img class="doodle-img" src="${escapeHtml(m.imageData)}" alt="Drawing"/>`;
-        else if(m.type==="voice") b=`<div class="voice-msg-bar"><button class="voice-play-btn" onclick="event.stopPropagation();playVoiceMsg('${m.id}')">▶</button><span style="font-size:.84rem;font-weight:600;">🎤 Voice • ${m.durationSec||2}s</span></div>`;
-        else if(m.type==="capsule"){ ec="capsule"; if(now>=(m.unlockAtMs||0)) b=`<div style="font-size:.72rem;color:#fde68a;">🔓 Unlocked Capsule:</div><div>${escapeHtml(m.text)}</div>`; else{ const r=Math.max(1,Math.ceil((m.unlockAtMs-now)/1000)); b=`<div style="color:#fde68a;font-weight:700;">🔒 Capsule Locked</div><div style="font-size:.78rem;color:var(--muted);">Opens in ${String(Math.floor(r/60)).padStart(2,"0")}:${String(r%60).padStart(2,"0")}</div>`; } }
-        else if(m.isBomb){ ec="bomb"; if(out) b=`<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:.7rem;color:#fca5a5;">Deletes 10s after read</div>`; else if(revealedBombs[m.id]!==undefined) b=`<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:.72rem;color:#fca5a5;font-weight:800;">Deleting in ${revealedBombs[m.id]}s...</div>`; else b=`<button class="bomb-btn" onclick="event.stopPropagation();revealBombMsg('${m.id}')">💣 Secret Bomb — Tap to Read (10s)</button>`; }
+        else if(m.type==="voice") b=`<div class="voice-msg-bar"><button class="voice-play-btn" onclick="event.stopPropagation();playVoiceMsg('${m.id}')">Play</button><span style="font-size:.84rem;font-weight:600;">Voice • ${m.durationSec||2}s</span></div>`;
+        else if(m.type==="capsule"){ ec="capsule"; if(now>=(m.unlockAtMs||0)) b=`<div style="font-size:.72rem;color:#fde68a;">Unlocked Capsule:</div><div>${escapeHtml(m.text)}</div>`; else{ const r=Math.max(1,Math.ceil((m.unlockAtMs-now)/1000)); b=`<div style="color:#fde68a;font-weight:700;">Capsule Locked</div><div style="font-size:.78rem;color:var(--muted);">Opens in ${String(Math.floor(r/60)).padStart(2,"0")}:${String(r%60).padStart(2,"0")}</div>`; } }
+        else if(m.isBomb){ ec="bomb"; if(out) b=`<div>Bomb: ${escapeHtml(m.text)}</div><div style="font-size:.7rem;color:#fca5a5;">Deletes 10s after read</div>`; else if(revealedBombs[m.id]!==undefined) b=`<div>Bomb: ${escapeHtml(m.text)}</div><div style="font-size:.72rem;color:#fca5a5;font-weight:800;">Deleting in ${revealedBombs[m.id]}s...</div>`; else b=`<button class="bomb-btn" onclick="event.stopPropagation();revealBombMsg('${m.id}')">Secret Bomb — Tap to Read (10s)</button>`; }
         else b=`<div>${escapeHtml(m.text)}</div>`;
         let rh=""; if(m.reactions){ const en=Object.entries(m.reactions).filter(([,a])=>Array.isArray(a)&&a.length); if(en.length) rh=`<div class="msg-reactions">`+en.map(([em,a])=>`<span class="react-chip">${em} ${a.length}</span>`).join("")+`</div>`; }
         return `<div class="msg-row ${out?"out":"in"}" onclick="openMsgActions('${m.id}')"><div class="msg-bubble ${ec}">${(!out&&activeRoom.isGroup)?`<div class="msg-sender">${escapeHtml(m.senderName)}</div>`:""}${b}<div class="msg-meta">${m.edited?"edited • ":""}${formatTime(m.createdAt)} ${out?"✓✓":""}</div></div>${rh}</div>`;
@@ -850,12 +1053,12 @@
     setInterval(()=>{ const v=Object.values(currentMessages); if(activeRoom&&v.some(m=>m.type==="capsule"&&Date.now()<(m.unlockAtMs||0)+1500)) renderMessagesList(v); },1000);
 
     // ==========================================
-    // WHATSAPP STYLE MIC / SEND COMPOSER
+    // COMPOSER, VOICE, MESSAGES & EXTRAS
     // ==========================================
     window.updateSendMicBtn=()=>{
       const hasText=document.getElementById("messageInput").value.trim().length>0;
       const isRec=voiceRecorder && voiceRecorder.state==="recording";
-      document.getElementById("waActionBtn").textContent=(hasText || isRec)?"➤":"🎤";
+      document.getElementById("waActionBtn").textContent=(hasText || isRec)?"Send":"Mic";
     };
     window.handleComposerSubmit=e=>{ e.preventDefault(); sendTextMessage(); };
     window.onWaActionClick=()=>{
@@ -879,7 +1082,7 @@
           updateSendMicBtn();
           if(voiceCancelled) return;
           const dur=Math.max(1,Math.round((Date.now()-voiceStart)/1000)), rd=new FileReader();
-          rd.onloadend=async()=>{ if(activeRoom&&rd.result) await pushEncryptedPayload(activeRoom,{type:"voice",audioData:rd.result,durationSec:dur},`🎤 Voice (${dur}s)`); };
+          rd.onloadend=async()=>{ if(activeRoom&&rd.result) await pushEncryptedPayload(activeRoom,{type:"voice",audioData:rd.result,durationSec:dur},`Voice (${dur}s)`); };
           rd.readAsDataURL(new Blob(voiceChunks,{type:voiceRecorder.mimeType||"audio/webm"}));
         };
         voiceRecorder.start();
@@ -892,15 +1095,12 @@
           document.getElementById("recTimerText").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
           if(s>=30 && voiceRecorder?.state==="recording") stopAndSendVoice();
         },400);
-      }catch(_){ showToast("Voice note ke liye Microphone Allow karein!"); }
+      }catch(_){ showToast("Allow microphone access for voice notes."); }
     }
     function stopAndSendVoice(){ voiceCancelled=false; if(voiceRecorder?.state==="recording") voiceRecorder.stop(); }
     window.cancelQuickVoice=()=>{ voiceCancelled=true; if(voiceRecorder?.state==="recording") voiceRecorder.stop(); };
     window.playVoiceMsg=id=>{ const m=currentMessages[id]; if(m?.audioData) new Audio(m.audioData).play().catch(()=>{}); };
 
-    // ==========================================
-    // MESSAGES, BOMB, DOODLE, CAPSULE, GAME, WATCH
-    // ==========================================
     window.toggleBombMode=()=>{ bombMode=!bombMode; document.getElementById("bombBanner").classList.toggle("show",bombMode); document.getElementById("plusTray").classList.remove("open"); };
     window.revealBombMsg=id=>{
       if(revealedBombs[id]!==undefined) return; revealedBombs[id]=10; renderMessagesList(Object.values(currentMessages));
@@ -914,26 +1114,26 @@
       await updateDoc(doc(db,"chats",activeRoom.roomId,"messages",selectedMsgId),{reactions:r}).catch(()=>{});
     };
     window.editSelectedMsg=async()=>{
-      const m=currentMessages[selectedMsgId]; closeModal("msgActionModal"); if(!m||m.type){showToast("Sirf text edit ho sakta hai.");return;}
+      const m=currentMessages[selectedMsgId]; closeModal("msgActionModal"); if(!m||m.type){showToast("Only text messages can be edited.");return;}
       const nt=prompt("Edit message:",m.text); if(nt===null||!nt.trim())return;
       const rk=await getRoomCryptoKey(activeRoom), enc=await encryptWithAes(rk,{text:nt.trim(),isBomb:!!m.isBomb});
       await updateDoc(doc(db,"chats",activeRoom.roomId,"messages",selectedMsgId),{enc:enc.enc,iv:enc.iv,edited:true}).catch(()=>{});
     };
-    window.ghostDeleteSelectedMsg=async()=>{ closeModal("msgActionModal"); if(activeRoom&&selectedMsgId){await deleteDoc(doc(db,"chats",activeRoom.roomId,"messages",selectedMsgId)).catch(()=>{}); showToast("🗑️ Deleted!");} };
+    window.ghostDeleteSelectedMsg=async()=>{ closeModal("msgActionModal"); if(activeRoom&&selectedMsgId){await deleteDoc(doc(db,"chats",activeRoom.roomId,"messages",selectedMsgId)).catch(()=>{}); showToast("Deleted.");} };
 
     async function sendTextMessage(){
       if(!activeRoom)return; const i=document.getElementById("messageInput"), t=i.value.trim(); if(!t)return;
       i.value=""; updateSendMicBtn(); const b=bombMode; if(bombMode)toggleBombMode();
-      await pushEncryptedPayload(activeRoom,{text:t,isBomb:b},b?"💣 Bomb":"🔒 Encrypted");
+      await pushEncryptedPayload(activeRoom,{text:t,isBomb:b},b?"Bomb":"Encrypted");
     }
-    window.sendBlast=async()=>{ document.getElementById("plusTray").classList.remove("open"); if(!activeRoom)return; launchFireworks(6); playTone(880,.2,"triangle"); await pushEncryptedPayload(activeRoom,{type:"blast",text:"🎉 Fireworks!"},"🎉 Fireworks!"); };
+    window.sendBlast=async()=>{ document.getElementById("plusTray").classList.remove("open"); if(!activeRoom)return; launchFireworks(6); playTone(880,.2,"triangle"); await pushEncryptedPayload(activeRoom,{type:"blast",text:"Fireworks!"},"Fireworks!"); };
     window.sendSfx=async(s,l)=>{ closeModal("sfxModal"); if(!activeRoom)return; triggerSfxEffect(s); await pushEncryptedPayload(activeRoom,{type:"sfx",sfxName:s,text:l},l); };
     window.toggleCustomCapsuleTime=()=>{ document.getElementById("customCapsuleWrap").style.display=document.getElementById("capsuleDelay").value==="custom"?"block":"none"; };
     window.sendTimeCapsule=async e=>{
       e.preventDefault(); if(!activeRoom)return; const t=document.getElementById("capsuleText").value.trim(), dv=document.getElementById("capsuleDelay").value;
       let u=Date.now()+60000; if(dv==="custom"){const dt=document.getElementById("capsuleCustomDt").value; if(!dt)return; u=new Date(dt).getTime();} else u=Date.now()+parseInt(dv,10)*1000;
       document.getElementById("capsuleText").value=""; closeModal("capsuleModal"); document.getElementById("plusTray").classList.remove("open");
-      await pushEncryptedPayload(activeRoom,{type:"capsule",text:t,unlockAtMs:u},"⏳ Time Capsule");
+      await pushEncryptedPayload(activeRoom,{type:"capsule",text:t,unlockAtMs:u},"Time Capsule");
     };
 
     async function pushEncryptedPayload(room, payload, preview){
@@ -958,14 +1158,14 @@
     window.setPenColor=(c,b)=>{pCol=c;document.querySelectorAll(".color-swatch").forEach(x=>x.classList.remove("active"));b.classList.add("active");};
     window.clearDoodle=()=>dX.clearRect(0,0,dC.width,dC.height);
     window.openDoodleModal=()=>{document.getElementById("plusTray").classList.remove("open");clearDoodle();openModal("doodleModal");};
-    window.sendDoodle=async()=>{if(!activeRoom)return;const d=dC.toDataURL("image/webp",.65);closeModal("doodleModal");await pushEncryptedPayload(activeRoom,{type:"doodle",imageData:d},"🎨 Drawing");};
+    window.sendDoodle=async()=>{if(!activeRoom)return;const d=dC.toDataURL("image/webp",.65);closeModal("doodleModal");await pushEncryptedPayload(activeRoom,{type:"doodle",imageData:d},"Drawing");};
 
     function subscribeRoomMeta(id){
       if(unsubGame)unsubGame(); if(unsubWatch)unsubWatch();
       unsubGame=onSnapshot(doc(db,"chats",id,"meta","game"),s=>{const g=s.exists()?s.data():null;if(g&&g.active){document.getElementById("gameBox").classList.add("open");renderGameBoard(g);}else document.getElementById("gameBox").classList.remove("open");});
       unsubWatch=onSnapshot(doc(db,"chats",id,"meta","watch"),s=>{
         const w=s.exists()?s.data():null, bx=document.getElementById("watchBox"), ifr=document.getElementById("watchIframe");
-        if(w&&w.active&&w.videoId){bx.classList.add("open");document.getElementById("watchLabel").textContent=`📺 Shared by ${w.byName||"Friend"}`;const u=`https://www.youtube.com/embed/${w.videoId}?autoplay=1&rel=0`;if(ifr.dataset.vid!==w.videoId){ifr.dataset.vid=w.videoId;ifr.src=u;}}
+        if(w&&w.active&&w.videoId){bx.classList.add("open");document.getElementById("watchLabel").textContent=`Shared by ${w.byName||"Friend"}`;const u=`https://www.youtube.com/embed/${w.videoId}?autoplay=1&rel=0`;if(ifr.dataset.vid!==w.videoId){ifr.dataset.vid=w.videoId;ifr.src=u;}}
         else{bx.classList.remove("open");ifr.dataset.vid="";ifr.src="";}
       });
     }
@@ -974,7 +1174,7 @@
     window.closeGameBox=async()=>{if(activeRoom)await setDoc(doc(db,"chats",activeRoom.roomId,"meta","game"),{active:false},{merge:true});};
     function checkWinner(b){for(const[a,c,d]of[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?"DRAW":"";}
     function renderGameBoard(g){
-      document.getElementById("gameStatusText").textContent=g.winner==="DRAW"?"🤝 Draw!":g.winner?`🏆 ${g.winner} Wins!`:`🎮 Turn: ${g.turn}`;
+      document.getElementById("gameStatusText").textContent=g.winner==="DRAW"?"Draw!":g.winner?`${g.winner} Wins!`:`Turn: ${g.turn}`;
       document.getElementById("tttGrid").innerHTML=(g.board||[]).map((v,i)=>`<button class="ttt-cell ${v.toLowerCase()}" onclick="playTttCell(${i})">${v}</button>`).join("");
     }
     window.playTttCell=async i=>{
@@ -984,11 +1184,14 @@
     };
     window.startWatchTogether=async e=>{
       e.preventDefault(); if(!activeRoom)return; const m=document.getElementById("ytLinkInput").value.trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-      if(!m){alert("Sahi YouTube link daalein!");return;} document.getElementById("ytLinkInput").value=""; closeModal("watchModal"); document.getElementById("extrasDrawer").classList.remove("open");
+      if(!m){alert("Enter a valid YouTube link.");return;} document.getElementById("ytLinkInput").value=""; closeModal("watchModal"); document.getElementById("extrasDrawer").classList.remove("open");
       await setDoc(doc(db,"chats",activeRoom.roomId,"meta","watch"),{active:true,videoId:m[1],byName:currentUser.displayName,updatedAt:serverTimestamp()});
     };
     window.closeWatchTogether=async()=>{if(activeRoom)await setDoc(doc(db,"chats",activeRoom.roomId,"meta","watch"),{active:false},{merge:true});};
 
+    // ==========================================
+    // WEBRTC CALLS
+    // ==========================================
     function startRingtone(inc=true){ stopRingtone(); const f=()=>{if(inc){playTone(587,.18);setTimeout(()=>playTone(659,.22),200);}else playTone(440,.35);}; f(); ringtoneTimer=setInterval(f,inc?1700:2400); }
     function stopRingtone(){ if(ringtoneTimer){clearInterval(ringtoneTimer);ringtoneTimer=null;} }
     function subscribeIncomingCalls(){
@@ -999,14 +1202,14 @@
           if(activeCallId||pendingIncomingCall?.callId===d.callId)return; pendingIncomingCall=d;
           document.getElementById("incCallerName").textContent=d.callerName||d.callerUsername;
           const ia=document.getElementById("incAvatar"); ia.style.background=d.callerColor||"#3b82f6"; ia.innerHTML=avatarHtml(d.callerPhoto,d.callerName);
-          document.getElementById("incCallTypeText").textContent=d.type==="video"?"📹 Video Call...":"📞 Voice Call...";
+          document.getElementById("incCallTypeText").textContent=d.type==="video"?"Video Call...":"Voice Call...";
           openModal("incomingCallModal"); startRingtone(true);
         } else if(d.status!=="ringing"&&pendingIncomingCall?.callId===d.callId){ stopRingtone(); pendingIncomingCall=null; closeModal("incomingCallModal"); }
       });
     }
     function startCallTimer(){ let sec=0; clearInterval(callSecondsTimer); callSecondsTimer=setInterval(()=>{sec++;document.getElementById("callStatusText").textContent=`Connected • ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;},1000); }
     function openCallScreenUI(n,c,photo,t,st){
-      isMicMuted=false; isCamOff=false; document.getElementById("btnMuteMic").classList.remove("muted"); document.getElementById("btnMuteMic").textContent="🎤";
+      isMicMuted=false; isCamOff=false; document.getElementById("btnMuteMic").classList.remove("muted"); document.getElementById("btnMuteMic").textContent="Mic";
       document.getElementById("btnToggleCam").style.display=t==="video"?"flex":"none";
       document.getElementById("callPeerName").textContent=n;
       const ca=document.getElementById("callAvatarBig"); ca.style.background=c||"#00a884"; ca.innerHTML=avatarHtml(photo,n);
@@ -1016,7 +1219,7 @@
     }
     window.startCall=async type=>{
       if(!activeRoom||activeRoom.isGroup||!activeRoom.peerUsername)return;
-      try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:"user"}:false});}catch(_){alert("Mic/Camera Allow karein!");return;}
+      try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:"user"}:false});}catch(_){alert("Allow mic/camera access.");return;}
       activeCallPeer=activeRoom.peerUsername; const cr=doc(collection(db,"calls")); activeCallId=cr.id;
       openCallScreenUI(activeRoom.title,activeRoom.color,activeRoom.photoUrl,type,"Ringing..."); startRingtone(false);
       pc=new RTCPeerConnection(ICE_SERVERS); remoteStream=new MediaStream();
@@ -1035,12 +1238,12 @@
         else if(d.status==="ended") hangUpCall(true);
       });
       unsubAnswerIce=onSnapshot(ac,s=>s.docChanges().forEach(async ch=>{if(ch.type==="added"){const c=new RTCIceCandidate(ch.doc.data());if(rs&&pc)await pc.addIceCandidate(c).catch(()=>{});else pi.push(c);}}));
-      pushEncryptedPayload(activeRoom,{text:type==="video"?"📹 Video Call":"📞 Voice Call"},type==="video"?"📹 Video Call":"📞 Voice Call");
+      pushEncryptedPayload(activeRoom,{text:type==="video"?"Video Call":"Voice Call"},type==="video"?"Video Call":"Voice Call");
     };
     window.rejectIncomingCall=async()=>{ if(!pendingIncomingCall)return; const id=pendingIncomingCall.callId; stopRingtone(); pendingIncomingCall=null; closeModal("incomingCallModal"); await updateDoc(doc(db,"calls",id),{status:"rejected"}).catch(()=>{}); await updateDoc(doc(db,"incomingCalls",currentUser.username),{status:"rejected"}).catch(()=>{}); };
     window.acceptIncomingCall=async()=>{
       if(!pendingIncomingCall)return; const info=pendingIncomingCall; stopRingtone(); pendingIncomingCall=null; closeModal("incomingCallModal");
-      try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:info.type==="video"?{facingMode:"user"}:false});}catch(_){alert("Mic/Camera Allow karein!");return;}
+      try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:info.type==="video"?{facingMode:"user"}:false});}catch(_){alert("Allow mic/camera access.");return;}
       activeCallId=info.callId; activeCallPeer=info.callerUsername; openCallScreenUI(info.callerName||info.callerUsername,info.callerColor,info.callerPhoto,info.type,"Connecting...");
       const cr=doc(db,"calls",activeCallId), snap=await getDoc(cr); if(!snap.exists()||snap.data().status!=="ringing"){hangUpCall(true);return;}
       pc=new RTCPeerConnection(ICE_SERVERS); remoteStream=new MediaStream();
@@ -1056,7 +1259,7 @@
       unsubOfferIce=onSnapshot(oc,s=>s.docChanges().forEach(async c=>{if(c.type==="added"&&pc)await pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(()=>{});}));
       unsubCallDoc=onSnapshot(cr,s=>{if(s.exists()&&s.data().status==="ended")hangUpCall(true);});
     };
-    window.toggleMic=()=>{if(!localStream)return;isMicMuted=!isMicMuted;localStream.getAudioTracks().forEach(t=>t.enabled=!isMicMuted);document.getElementById("btnMuteMic").classList.toggle("muted",isMicMuted);document.getElementById("btnMuteMic").textContent=isMicMuted?"🔇":"🎤";};
+    window.toggleMic=()=>{if(!localStream)return;isMicMuted=!isMicMuted;localStream.getAudioTracks().forEach(t=>t.enabled=!isMicMuted);document.getElementById("btnMuteMic").classList.toggle("muted",isMicMuted);document.getElementById("btnMuteMic").textContent=isMicMuted?"Muted":"Mic";};
     window.toggleCam=()=>{if(!localStream)return;isCamOff=!isCamOff;localStream.getVideoTracks().forEach(t=>t.enabled=!isCamOff);document.getElementById("btnToggleCam").classList.toggle("muted",isCamOff);};
     window.hangUpCall=async(rem=false)=>{
       stopRingtone(); clearInterval(callSecondsTimer); [unsubCallDoc,unsubOfferIce,unsubAnswerIce].forEach(u=>u&&u()); unsubCallDoc=unsubOfferIce=unsubAnswerIce=null;
@@ -1066,40 +1269,35 @@
       if(!rem&&cid){updateDoc(doc(db,"calls",cid),{status:"ended"}).catch(()=>{}); if(p)setDoc(doc(db,"incomingCalls",p),{status:"ended"},{merge:true}).catch(()=>{});}
     };
 
+    // ==========================================
+    // NAVIGATION & EXACT-USERNAME CHAT LOOKUP
+    // ==========================================
     window.closeActiveChatMobile=()=>document.getElementById("appShell").classList.remove("chat-open");
     window.toggleExtrasDrawer=()=>document.getElementById("extrasDrawer").classList.toggle("open");
     window.togglePlusTray=()=>document.getElementById("plusTray").classList.toggle("open");
     window.openModal=id=>document.getElementById(id).classList.add("open");
     window.closeModal=id=>document.getElementById(id).classList.remove("open");
 
-    window.openNewChatModal=()=>{
-      document.getElementById("dmError").textContent=""; openModal("newChatModal");
-      const dir=document.getElementById("usersDirectoryList"); dir.innerHTML=`<div style="padding:12px;color:var(--muted);font-size:.84rem;">Loading...</div>`;
-      if(unsubDirectory)unsubDirectory();
-      unsubDirectory=onSnapshot(query(collection(db,"users"),limit(100)),s=>{
-        const o=s.docs.map(d=>d.data()).filter(u=>u.username&&u.username!==currentUser.username).sort((a,b)=>(b.online?1:0)-(a.online?1:0));
-        dir.innerHTML=o.length===0?`<div style="padding:12px;color:var(--muted);font-size:.84rem;">Abhi koi aur user nahi!</div>`:o.map(u=>`<div class="user-pick-row" onclick="launchDmWith('${escapeHtml(u.username)}','${escapeHtml(u.displayName||u.username)}','${escapeHtml(u.color||"#3b82f6")}','${escapeHtml(u.photoUrl||"")}')"><div style="display:flex;align-items:center;gap:9px;"><div class="avatar" style="width:32px;height:32px;font-size:.78rem;background:${u.color||"#3b82f6"}">${avatarHtml(u.photoUrl,u.displayName||u.username)}</div><div><strong>${escapeHtml(u.displayName||u.username)}</strong> <span style="font-size:.76rem;color:var(--muted);">@${escapeHtml(u.username)}</span></div></div><span style="font-size:.76rem;color:${u.online?"#22c55e":"var(--muted)"};">${u.online?"● Online":"Offline"}</span></div>`).join("");
-      },()=>{dir.innerHTML=`<div style="padding:12px;color:var(--muted);">Unable to load.</div>`;});
-    };
-    window.closeNewChatModal=()=>{ if(unsubDirectory){unsubDirectory();unsubDirectory=null;} closeModal("newChatModal"); };
+    window.openNewChatModal=()=>{ document.getElementById("dmError").textContent=""; openModal("newChatModal"); };
+    window.closeNewChatModal=()=>{ closeModal("newChatModal"); };
     window.launchDmWith=(pu,pn,c,ph="")=>{ closeNewChatModal(); openChatRoom({roomId:[currentUser.username,pu].sort().join("__"),title:pn,peerUsername:pu,isGroup:false,color:c,photoUrl:ph}); };
     window.startDmByUsername=async e=>{
       e.preventDefault(); const err=document.getElementById("dmError"); err.textContent="";
-      const t=cleanHandle(document.getElementById("dmTargetInput").value); if(!t||t===currentUser.username){err.textContent="Sahi username daalein.";return;}
-      const s=await getDoc(doc(db,"users",t)); if(!s.exists()){err.textContent=`@${t} nahi mila!`;return;}
+      const t=cleanHandle(document.getElementById("dmTargetInput").value); if(!t||t===currentUser.username){err.textContent="Enter a valid friend username.";return;}
+      const s=await getDoc(doc(db,"users",t)); if(!s.exists()){err.textContent=`@${t} not found.`;return;}
       const u=s.data(); document.getElementById("dmTargetInput").value=""; launchDmWith(u.username,u.displayName||u.username,u.color||pickColor(u.username),u.photoUrl||"");
     };
     window.openGroupModal=()=>openModal("groupModal");
     window.joinOrCreateGroup=async e=>{
       e.preventDefault(); const gn=document.getElementById("groupNameInput").value.trim(), gc=cleanHandle(document.getElementById("groupCodeInput").value); if(!gn||!gc)return;
-      const ro={roomId:`grp_${gc}`,title:`👥 ${gn}`,isGroup:true,groupCode:gc,color:"#8b5cf6",lastMsg:"🔒 Encrypted Group",unread:false,updatedAt:serverTimestamp()};
+      const ro={roomId:`grp_${gc}`,title:`Group: ${gn}`,isGroup:true,groupCode:gc,color:"#8b5cf6",lastMsg:"Encrypted Group",unread:false,updatedAt:serverTimestamp()};
       await setDoc(doc(db,"inboxes",currentUser.username,"rooms",ro.roomId),ro,{merge:true});
       document.getElementById("groupNameInput").value=""; document.getElementById("groupCodeInput").value=""; closeModal("groupModal"); openChatRoom(ro);
     };
     window.shareRaabtaLink=async()=>{
-      const m=`Raabta Private Encrypted Chat, Voice & Calls — Mera username: @${currentUser.username} — ${location.href}`;
+      const m=`Raabta Private Chat — My username: @${currentUser.username} — ${location.href}`;
       if(navigator.share){try{await navigator.share({title:"Raabta",text:m,url:location.href});return;}catch(_){}}
-      try{await navigator.clipboard.writeText(m);showToast("Link copied!");}catch(_){}
+      try{await navigator.clipboard.writeText(m);showToast("Link copied.");}catch(_){}
     };
 
     try{ const s=JSON.parse(localStorage.getItem(USER_STORE_KEY)||"null"); if(s&&s.username){currentUser=s;enterApp(false);} }catch(_){}
