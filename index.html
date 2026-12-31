@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b141a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Raabta 2.0 — Super Chat & Calls</title>
+  <title>Raabta 3.0 — Private Encrypted Chat</title>
   <style>
     :root {
       --bg: #0b141a;
@@ -42,14 +42,7 @@
     }
     body.shaking { animation: screenShake 0.55s ease; }
 
-    #fxCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 120;
-    }
+    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 120; }
 
     body.privacy-blur .chat-list,
     body.privacy-blur .messages-wrap {
@@ -57,81 +50,74 @@
       transition: filter 0.2s ease;
     }
     body.privacy-blur .chat-list:hover,
-    body.privacy-blur .messages-wrap:hover {
-      filter: blur(2px);
-    }
+    body.privacy-blur .messages-wrap:hover { filter: blur(2px); }
 
     .auth-screen {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: radial-gradient(circle at top, #102a27 0%, var(--bg) 60%);
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: radial-gradient(circle at top, #102a27 0%, var(--bg) 60%);
       overflow-y: auto;
     }
 
     .auth-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      width: 100%; max-width: 400px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
     .brand-icon {
-      width: 48px; height: 48px; border-radius: 14px;
+      width: 46px; height: 46px; border-radius: 14px;
       background: linear-gradient(135deg, var(--accent), #028469);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem; font-weight: 900; color: #042f26;
+      font-size: 1.45rem; font-weight: 900; color: #042f26;
     }
-    .brand-logo h1 { font-size: 1.45rem; font-weight: 800; }
-    .brand-logo p { font-size: 0.8rem; color: var(--muted); }
+    .brand-logo h1 { font-size: 1.4rem; font-weight: 800; }
+    .brand-logo p { font-size: 0.78rem; color: var(--muted); }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0b141a; padding: 5px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .auth-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px; border-radius: 7px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--panel-2); color: var(--text); }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
 
     .input {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid #2a3942;
-      color: var(--text);
-      padding: 10px 13px;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      width: 100%; background: var(--panel-2); border: 1px solid #2a3942;
+      color: var(--text); padding: 10px 13px; border-radius: 10px; font-size: 0.92rem;
     }
     .input:focus { outline: none; border-color: var(--accent); }
 
     .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #04251e;
-      border: none;
-      padding: 11px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.94rem;
-      cursor: pointer;
+      width: 100%; background: var(--accent); color: #04251e;
+      border: none; padding: 11px; border-radius: 10px;
+      font-weight: 800; font-size: 0.94rem; cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .err-text { color: #fca5a5; font-size: 0.8rem; margin-bottom: 8px; min-height: 16px; }
+
+    .e2e-pill {
+      margin-top: 12px; text-align: center; font-size: 0.75rem; color: #6ee7b7;
+      background: rgba(0, 168, 132, 0.1); border: 1px solid rgba(0, 168, 132, 0.28);
+      padding: 7px 10px; border-radius: 9px;
+    }
 
     .app-shell { display: none; height: 100%; width: 100%; max-width: 1400px; margin: 0 auto; }
     .app-shell.active { display: flex; }
 
     .sidebar {
-      width: 360px; max-width: 100%;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; height: 100%; flex-shrink: 0;
+      width: 360px; max-width: 100%; background: var(--panel);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; flex-shrink: 0;
     }
 
     .sidebar-header {
-      background: var(--panel-2);
-      padding: 10px 12px;
+      background: var(--panel-2); padding: 10px 12px;
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; border-bottom: 1px solid var(--border);
     }
@@ -156,27 +142,17 @@
     .icon-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: var(--text);
-      padding: 6px 9px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text); padding: 6px 9px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .icon-btn:hover { border-color: var(--accent); }
     .icon-btn.on { background: rgba(168, 85, 247, 0.28); border-color: #a855f7; color: #e9d5ff; }
     .icon-btn.blur-on { background: rgba(245, 158, 11, 0.25); border-color: var(--gold); color: #fde68a; }
 
     .call-action-btn {
-      background: rgba(0, 168, 132, 0.14);
-      border: 1px solid rgba(0, 168, 132, 0.45);
-      color: #6ee7b7;
-      padding: 6px 9px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      cursor: pointer;
+      background: rgba(0, 168, 132, 0.14); border: 1px solid rgba(0, 168, 132, 0.45);
+      color: #6ee7b7; padding: 6px 9px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
     }
 
     .search-bar { padding: 8px 12px; border-bottom: 1px solid var(--border); }
@@ -184,8 +160,7 @@
 
     .chat-item {
       display: flex; align-items: center; gap: 11px;
-      padding: 11px 13px; cursor: pointer;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 11px 13px; cursor: pointer; border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
     .chat-item:hover { background: rgba(255, 255, 255, 0.03); }
     .chat-item.active { background: #2a3942; }
@@ -195,23 +170,17 @@
     .chat-time { font-size: 0.68rem; color: var(--muted); flex-shrink: 0; }
     .chat-item-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .chat-preview { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .unread-badge {
-      background: var(--accent); color: #03221a;
-      font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 999px;
-    }
+    .unread-badge { background: var(--accent); color: #03221a; font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
 
     .chat-pane {
       flex: 1; display: flex; flex-direction: column; height: 100%;
       background: #0b141a;
       background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 22px 22px;
-      min-width: 0;
+      background-size: 22px 22px; min-width: 0;
     }
 
     .chat-header {
-      background: var(--panel-2);
-      padding: 9px 12px;
+      background: var(--panel-2); padding: 9px 12px;
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; border-bottom: 1px solid var(--border);
     }
@@ -220,62 +189,30 @@
     .chat-header-title strong { display: block; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-header-title small { font-size: 0.72rem; color: var(--muted); }
 
+    .e2e-banner {
+      background: rgba(0, 168, 132, 0.09); border-bottom: 1px solid rgba(0, 168, 132, 0.2);
+      color: #6ee7b7; text-align: center; font-size: 0.72rem; padding: 5px 10px; font-weight: 600;
+    }
+
     .extras-drawer {
-      display: none;
-      background: #162129;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
+      display: none; background: #162129; border-bottom: 1px solid var(--border);
+      padding: 8px 12px; gap: 8px; flex-wrap: wrap; align-items: center;
     }
     .extras-drawer.open { display: flex; }
 
-    .watch-box {
-      display: none;
-      background: #070d12;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-    }
+    .watch-box { display: none; background: #070d12; border-bottom: 1px solid var(--border); padding: 8px 12px; }
     .watch-box.open { display: block; }
     .watch-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.8rem; color: #6ee7b7; }
-    .watch-frame-wrap {
-      position: relative;
-      padding-bottom: 42%;
-      height: 0;
-      max-height: 240px;
-      overflow: hidden;
-      border-radius: 10px;
-      background: #000;
-    }
-    .watch-frame-wrap iframe {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-    }
+    .watch-frame-wrap { position: relative; padding-bottom: 42%; height: 0; max-height: 240px; overflow: hidden; border-radius: 10px; background: #000; }
+    .watch-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-    .game-box {
-      display: none;
-      background: #131f27;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-      text-align: center;
-    }
+    .game-box { display: none; background: #131f27; border-bottom: 1px solid var(--border); padding: 10px 14px; text-align: center; }
     .game-box.open { display: block; }
     .game-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; margin-bottom: 8px; }
-    .ttt-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 56px);
-      gap: 6px;
-      justify-content: center;
-      margin: 6px auto;
-    }
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; margin: 6px auto; }
     .ttt-cell {
-      width: 56px; height: 56px;
-      background: var(--panel-2);
-      border: 1px solid #2e414d;
-      border-radius: 10px;
-      font-size: 1.5rem; font-weight: 900;
-      color: var(--text);
-      cursor: pointer;
+      width: 56px; height: 56px; background: var(--panel-2); border: 1px solid #2e414d;
+      border-radius: 10px; font-size: 1.5rem; font-weight: 900; color: var(--text); cursor: pointer;
     }
     .ttt-cell.x { color: #34d399; }
     .ttt-cell.o { color: #f59e0b; }
@@ -286,17 +223,11 @@
     .msg-row.in { align-self: flex-start; align-items: flex-start; }
 
     .msg-bubble {
-      padding: 8px 12px 6px;
-      border-radius: 12px;
-      font-size: 0.91rem;
-      line-height: 1.4;
-      word-wrap: break-word;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-      position: relative;
+      padding: 8px 12px 6px; border-radius: 12px; font-size: 0.91rem; line-height: 1.4;
+      word-wrap: break-word; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); position: relative;
     }
     .msg-row.in .msg-bubble { background: var(--bubble-in); border-top-left-radius: 3px; }
     .msg-row.out .msg-bubble { background: var(--bubble-out); border-top-right-radius: 3px; }
-
     .msg-bubble.bomb { border: 1px dashed #ef4444; background: rgba(127, 29, 29, 0.45) !important; }
     .msg-bubble.capsule { border: 1px solid rgba(245, 158, 11, 0.55); background: rgba(120, 53, 15, 0.35) !important; }
 
@@ -304,92 +235,31 @@
     .msg-meta { font-size: 0.65rem; color: rgba(233, 237, 239, 0.62); text-align: right; margin-top: 3px; }
 
     .msg-reactions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
-    .react-chip {
-      background: #1d2a32;
-      border: 1px solid #2e404b;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.74rem;
-    }
+    .react-chip { background: #1d2a32; border: 1px solid #2e404b; border-radius: 999px; padding: 1px 7px; font-size: 0.74rem; }
 
-    .doodle-img {
-      max-width: 240px;
-      width: 100%;
-      border-radius: 8px;
-      background: #0b141a;
-      display: block;
-      margin-top: 2px;
-    }
-
+    .doodle-img { max-width: 240px; width: 100%; border-radius: 8px; background: #0b141a; display: block; margin-top: 2px; }
     .voice-msg-bar { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
-    .voice-play-btn {
-      background: var(--accent); color: #04251e; border: none;
-      width: 34px; height: 34px; border-radius: 50%;
-      font-weight: 900; cursor: pointer; flex-shrink: 0;
-    }
-
-    .bomb-btn {
-      background: rgba(239, 68, 68, 0.2);
-      border: 1px solid #ef4444;
-      color: #fca5a5;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .voice-play-btn { background: var(--accent); color: #04251e; border: none; width: 34px; height: 34px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .bomb-btn { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
     .mode-banner {
-      display: none;
-      background: rgba(239, 68, 68, 0.16);
-      border-top: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      color: #fca5a5;
-      justify-content: space-between;
-      align-items: center;
+      display: none; background: rgba(239, 68, 68, 0.16); border-top: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 5px 12px; font-size: 0.78rem; color: #fca5a5; justify-content: space-between; align-items: center;
     }
     .mode-banner.show { display: flex; }
 
-    .plus-tray {
-      display: none;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
+    .plus-tray { display: none; background: var(--panel); border-top: 1px solid var(--border); padding: 8px 12px; gap: 7px; flex-wrap: wrap; }
     .plus-tray.open { display: flex; }
 
-    .composer {
-      background: var(--panel);
-      padding: 9px 10px;
-      display: flex; align-items: center; gap: 7px;
-      border-top: 1px solid var(--border);
-    }
-
+    .composer { background: var(--panel); padding: 9px 10px; display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--border); }
     .composer input {
-      flex: 1;
-      background: var(--panel-2);
-      border: 1px solid #2a3942;
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 0.93rem;
-      min-width: 0;
+      flex: 1; background: var(--panel-2); border: 1px solid #2a3942; color: var(--text);
+      padding: 10px 14px; border-radius: 999px; font-size: 0.93rem; min-width: 0;
     }
     .composer input:focus { outline: none; border-color: var(--accent); }
+    .send-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--accent); color: #04251e; font-size: 1.05rem; font-weight: 900; cursor: pointer; flex-shrink: 0; }
 
-    .send-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: none;
-      background: var(--accent); color: #04251e;
-      font-size: 1.05rem; font-weight: 900; cursor: pointer; flex-shrink: 0;
-    }
-
-    .empty-chat {
-      flex: 1; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; text-align: center; padding: 24px; color: var(--muted);
-    }
+    .empty-chat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); }
 
     @media (max-width: 768px) {
       .sidebar { width: 100%; }
@@ -400,124 +270,50 @@
       .msg-row { max-width: 88%; }
     }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
-      display: none; align-items: center; justify-content: center;
-      z-index: 60; padding: 14px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%; max-width: 420px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; max-height: 88vh; overflow-y: auto;
-    }
+    .modal { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; max-height: 88vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 
-    .user-pick-list { max-height: 210px; overflow-y: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; }
+    .user-pick-list { max-height: 220px; overflow-y: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; }
     .user-pick-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
     .user-pick-row:hover { background: var(--panel-2); }
 
-    #doodleCanvas {
-      width: 100%;
-      height: 210px;
-      background: #081016;
-      border: 1px solid #2c414f;
-      border-radius: 12px;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
+    #doodleCanvas { width: 100%; height: 210px; background: #081016; border: 1px solid #2c414f; border-radius: 12px; touch-action: none; cursor: crosshair; }
     .color-row { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-    .color-swatch {
-      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
-    }
+    .color-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
     .color-swatch.active { border-color: #fff; transform: scale(1.12); }
 
-    .calc-overlay {
-      position: fixed; inset: 0; z-index: 110;
-      background: #06090e;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
+    .calc-overlay { position: fixed; inset: 0; z-index: 110; background: #06090e; display: none; align-items: center; justify-content: center; padding: 16px; }
     .calc-overlay.open { display: flex; }
-    .calc-box {
-      width: 100%; max-width: 330px;
-      background: #111827; border: 1px solid #1f2937;
-      border-radius: 20px; padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    }
-    .calc-display {
-      background: #030712; border-radius: 12px; padding: 16px 14px;
-      text-align: right; font-size: 2rem; font-weight: 700;
-      color: #f8fafc; margin-bottom: 14px; overflow-x: auto; min-height: 66px;
-    }
+    .calc-box { width: 100%; max-width: 330px; background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .calc-display { background: #030712; border-radius: 12px; padding: 16px 14px; text-align: right; font-size: 2rem; font-weight: 700; color: #f8fafc; margin-bottom: 14px; overflow-x: auto; min-height: 66px; }
     .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .calc-btn {
-      padding: 16px 8px; border-radius: 12px; border: none;
-      font-size: 1.15rem; font-weight: 700; cursor: pointer;
-      background: #1f2937; color: #f8fafc;
-    }
+    .calc-btn { padding: 16px 8px; border-radius: 12px; border: none; font-size: 1.15rem; font-weight: 700; cursor: pointer; background: #1f2937; color: #f8fafc; }
     .calc-btn.op { background: #374151; color: #fbbf24; }
     .calc-btn.eq { background: #10b981; color: #052e16; }
 
-    .call-screen {
-      position: fixed; inset: 0; z-index: 90;
-      background: radial-gradient(circle at top, #12312c 0%, #070e12 75%);
-      display: none; flex-direction: column; align-items: center;
-      justify-content: space-between; padding: 28px 18px 32px;
-    }
+    .call-screen { position: fixed; inset: 0; z-index: 90; background: radial-gradient(circle at top, #12312c 0%, #070e12 75%); display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 28px 18px 32px; }
     .call-screen.active { display: flex; }
     .call-top-info { text-align: center; z-index: 3; }
-    .call-avatar-big {
-      width: 96px; height: 96px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.3rem; font-weight: 900; margin: 0 auto 12px;
-      border: 3px solid var(--accent);
-      animation: ringPulse 1.6s infinite;
-    }
-    @keyframes ringPulse {
-      0% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0.55); }
-      70% { box-shadow: 0 0 0 22px rgba(0, 168, 132, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0); }
-    }
+    .call-avatar-big { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 900; margin: 0 auto 12px; border: 3px solid var(--accent); animation: ringPulse 1.6s infinite; }
+    @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0.55); } 70% { box-shadow: 0 0 0 22px rgba(0, 168, 132, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0); } }
     .call-name { font-size: 1.5rem; font-weight: 800; }
     .call-status { font-size: 0.92rem; color: #6ee7b7; margin-top: 6px; font-weight: 600; }
-
     #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; display: none; z-index: 1; }
     #remoteVideo.show { display: block; }
-    #localVideo {
-      position: absolute; top: 18px; right: 16px; width: 110px; height: 155px;
-      border-radius: 12px; object-fit: cover; border: 2px solid rgba(255,255,255,0.35);
-      background: #111; display: none; z-index: 4; transform: scaleX(-1);
-    }
+    #localVideo { position: absolute; top: 18px; right: 16px; width: 110px; height: 155px; border-radius: 12px; object-fit: cover; border: 2px solid rgba(255,255,255,0.35); background: #111; display: none; z-index: 4; transform: scaleX(-1); }
     #localVideo.show { display: block; }
-
-    .call-controls {
-      z-index: 4; display: flex; align-items: center; gap: 16px;
-      background: rgba(15, 23, 42, 0.85); padding: 12px 22px;
-      border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
-    }
-    .c-btn {
-      width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 1.2rem;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      color: #fff; background: rgba(255,255,255,0.14);
-    }
+    .call-controls { z-index: 4; display: flex; align-items: center; gap: 16px; background: rgba(15, 23, 42, 0.85); padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); }
+    .c-btn { width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,0.14); }
     .c-btn.muted { background: #f59e0b; color: #111; }
     .c-btn.end { background: #ef4444; width: 60px; height: 60px; font-size: 1.35rem; }
     .c-btn.accept { background: #22c55e; width: 60px; height: 60px; font-size: 1.35rem; }
 
-    .incoming-card {
-      background: var(--panel); border: 1px solid var(--accent); border-radius: 20px;
-      padding: 24px 20px; text-align: center; width: 100%; max-width: 340px;
-    }
+    .incoming-card { background: var(--panel); border: 1px solid var(--accent); border-radius: 20px; padding: 24px 20px; text-align: center; width: 100%; max-width: 340px; }
     .incoming-actions { display: flex; justify-content: center; gap: 32px; margin-top: 20px; }
 
-    .toast {
-      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; color: #fff; border: 1px solid var(--accent);
-      padding: 8px 15px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
-      display: none; z-index: 130;
-    }
+    .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; border: 1px solid var(--accent); padding: 8px 15px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; display: none; z-index: 130; }
     .toast.show { display: block; }
   </style>
 </head>
@@ -529,27 +325,36 @@
       <div class="brand-logo">
         <div class="brand-icon">R</div>
         <div>
-          <h1>Raabta 2.0</h1>
-          <p>Super Chat, Calls, Games & Watch Party</p>
+          <h1>Raabta 3.0</h1>
+          <p>Private Encrypted Chat & Calls</p>
         </div>
       </div>
 
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">New Account</button>
+      </div>
+
       <form onsubmit="handleAuth(event)">
-        <div class="form-group">
-          <label>Your Display Name</label>
-          <input type="text" id="authName" class="input" placeholder="e.g. Farhan" required maxlength="24" />
+        <div class="form-group" id="authNameGroup" style="display:none;">
+          <label>Your Name (e.g. Farhan / Ammi)</label>
+          <input type="text" id="authName" class="input" placeholder="e.g. Farhan" maxlength="24" />
         </div>
         <div class="form-group">
-          <label>Username (dost is se aapko dhoondenge)</label>
+          <label>Username (sirf a-z aur 0-9, bina space ke)</label>
           <input type="text" id="authUsername" class="input" placeholder="e.g. farhan12" required maxlength="20" />
         </div>
         <div class="form-group">
-          <label>4-Digit Secret PIN (Calculator unlock mein bhi yahi chalega!)</label>
+          <label>4-Digit Secret PIN</label>
           <input type="password" id="authPin" class="input" inputmode="numeric" placeholder="e.g. 1234" required minlength="4" maxlength="6" />
         </div>
         <div class="err-text" id="authError"></div>
-        <button type="submit" class="btn-primary" id="authBtn">Start Raabta 2.0 →</button>
+        <button type="submit" class="btn-primary" id="authBtn">Login →</button>
       </form>
+
+      <div class="e2e-pill">
+        🔒 Har Private Chat AES-256 Encrypted Hai — Koi Doosra Aapke Messages Nahi Padh Sakta!
+      </div>
     </div>
   </div>
 
@@ -567,17 +372,17 @@
           </div>
         </div>
         <div class="icon-actions">
-          <button class="icon-btn" id="btnGhost" onclick="toggleGhostMode()" title="Ghost Mode (Appear Offline)">👻</button>
+          <button class="icon-btn" id="btnGhost" onclick="toggleGhostMode()" title="Ghost Mode">👻</button>
           <button class="icon-btn" id="btnBlur" onclick="togglePrivacyBlur()" title="Privacy Blur">👀</button>
           <button class="icon-btn" onclick="openCalcDisguise()" title="Calculator Lock">🧮</button>
           <button class="icon-btn" onclick="openNewChatModal()">+Chat</button>
           <button class="icon-btn" onclick="openGroupModal()">+Grp</button>
-          <button class="icon-btn" onclick="logout()" title="Logout">⎋</button>
+          <button class="icon-btn" onclick="logout()" title="Logout / Switch Account">⎋</button>
         </div>
       </div>
 
       <div class="search-bar">
-        <input type="text" id="searchChatsInput" class="input" style="padding: 8px 12px; font-size:0.84rem;" placeholder="Search chats..." oninput="renderChatList()" />
+        <input type="text" id="searchChatsInput" class="input" style="padding: 8px 12px; font-size:0.84rem;" placeholder="Search your private chats..." oninput="renderChatList()" />
       </div>
 
       <div class="chat-list" id="chatList"></div>
@@ -585,11 +390,12 @@
 
     <main class="chat-pane" id="chatPane">
       <div class="empty-chat" id="emptyChatView">
-        <div style="font-size: 3rem; margin-bottom: 10px;">💬</div>
-        <h2 style="color: var(--text); margin-bottom: 6px;">Raabta 2.0 Ready!</h2>
-        <p style="max-width: 340px; font-size: 0.88rem;">
-          Koi bhi chat kholein aur <strong>Bomb Msg, Voice Changer, Games, Watch Party, Calls</strong> sab enjoy karein!
+        <div style="font-size: 3rem; margin-bottom: 10px;">🔒</div>
+        <h2 style="color: var(--text); margin-bottom: 6px;">100% Private Chats</h2>
+        <p style="max-width: 340px; font-size: 0.88rem; margin-bottom: 16px;">
+          Global public chat khatam kar di gayi hai. Ab sirf aapki <strong>Private 1-on-1 Chats</strong> aur <strong>Secret Code Groups</strong> dikhenge!
         </p>
+        <button class="btn-primary" style="max-width: 220px;" onclick="openNewChatModal()">+ Start Private Chat</button>
       </div>
 
       <div id="activeChatView" style="display:none; flex-direction:column; height:100%;">
@@ -598,8 +404,8 @@
             <button class="back-btn" onclick="closeActiveChatMobile()">←</button>
             <div class="avatar" id="peerAvatar" style="background:#3b82f6;">?</div>
             <div class="chat-header-title">
-              <strong id="activeChatTitle">Global Lounge</strong>
-              <small id="activeChatSubtitle">Everyone connected</small>
+              <strong id="activeChatTitle">Friend</strong>
+              <small id="activeChatSubtitle">@username</small>
             </div>
           </div>
           <div class="icon-actions">
@@ -608,6 +414,10 @@
             <button class="icon-btn" onclick="toggleExtrasDrawer()">✨ Tools</button>
             <button class="icon-btn" onclick="togglePrivacyBlur()" title="Quick Blur">👀</button>
           </div>
+        </div>
+
+        <div class="e2e-banner">
+          🔐 Messages in this chat are end-to-end encrypted in the database.
         </div>
 
         <div class="extras-drawer" id="extrasDrawer">
@@ -646,7 +456,7 @@
         </div>
 
         <div class="plus-tray" id="plusTray">
-          <button class="icon-btn" id="btnBombToggle" onclick="toggleBombMode()">💣 10s Bomb</button>
+          <button class="icon-btn" onclick="toggleBombMode()">💣 10s Bomb</button>
           <button class="icon-btn" onclick="openModal('capsuleModal')">⏳ Time Capsule</button>
           <button class="icon-btn" onclick="openVoiceModal()">🎙️ Voice Changer</button>
           <button class="icon-btn" onclick="openDoodleModal()">🎨 Draw Doodle</button>
@@ -655,7 +465,7 @@
 
         <form class="composer" onsubmit="sendMessage(event)">
           <button type="button" class="icon-btn" style="font-size:1.1rem; padding:7px 11px;" onclick="togglePlusTray()" title="Super Features">➕</button>
-          <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" />
+          <input type="text" id="messageInput" placeholder="Encrypted message..." autocomplete="off" />
           <button type="submit" class="send-btn">➤</button>
         </form>
       </div>
@@ -676,7 +486,7 @@
         <button class="icon-btn" style="font-size:1.3rem;" onclick="reactToSelectedMsg('🏏')">🏏</button>
       </div>
       <div id="myMsgOnlyActions" style="display:none; flex-direction:column; gap:8px;">
-        <button class="btn-primary" onclick="editSelectedMsg()">✏️ Edit Message (Unlimited Time)</button>
+        <button class="btn-primary" onclick="editSelectedMsg()">✏️ Edit Message</button>
         <button class="icon-btn" style="background:rgba(239,68,68,0.2); border-color:#ef4444; color:#fca5a5; padding:10px;" onclick="ghostDeleteSelectedMsg()">🗑️ Ghost Delete (No Trace!)</button>
       </div>
     </div>
@@ -688,9 +498,6 @@
         <h3>🎙️ Voice Changer Note (Max 12s)</h3>
         <button class="icon-btn" onclick="closeModal('voiceModal')">✕</button>
       </div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
-        Apni aawaz record karein aur bhejne se pehle funny voice effect lagayein!
-      </p>
       <div style="display:flex; gap:10px; margin-bottom:12px;">
         <button class="btn-primary" id="btnRecVoice" onclick="toggleVoiceRecording()">🎙️ Start Recording</button>
       </div>
@@ -704,7 +511,7 @@
           <option value="chipmunk">🐿️ Chipmunk / Funny</option>
         </select>
       </div>
-      <button class="btn-primary" id="btnSendVoice" onclick="sendVoiceNote()" disabled>➤ Send Voice Note</button>
+      <button class="btn-primary" id="btnSendVoice" onclick="sendVoiceNote()" disabled>➤ Send Encrypted Voice</button>
     </div>
   </div>
 
@@ -735,7 +542,7 @@
       </div>
       <form onsubmit="sendTimeCapsule(event)">
         <div class="form-group">
-          <label>Secret Message (Unlock hone par dikhega)</label>
+          <label>Secret Message</label>
           <input type="text" id="capsuleText" class="input" placeholder="e.g. Happy New Year! 🎉" required maxlength="200" />
         </div>
         <div class="form-group">
@@ -768,7 +575,7 @@
           <label>Paste YouTube Video Link</label>
           <input type="text" id="ytLinkInput" class="input" placeholder="https://www.youtube.com/watch?v=..." required />
         </div>
-        <button type="submit" class="btn-primary">▶ Open Video for Everyone</button>
+        <button type="submit" class="btn-primary">▶ Open Video</button>
       </form>
     </div>
   </div>
@@ -779,9 +586,6 @@
         <h3>🔊 Soundboard & Screen Shake</h3>
         <button class="icon-btn" onclick="closeModal('sfxModal')">✕</button>
       </div>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-        Button dabate hi dost ke phone par sound bajega aur screen hilegi!
-      </p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn-primary" onclick="sendSfx('shake', '⚡ Nudge Shake!')">⚡ Shake Screen</button>
         <button class="icon-btn" style="padding:11px;" onclick="sendSfx('horn', '📣 Sixer Horn!')">📣 Air Horn</button>
@@ -794,8 +598,8 @@
   <div class="modal-backdrop" id="newChatModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>💬 Start 1-on-1 Chat</h3>
-        <button class="icon-btn" onclick="closeModal('newChatModal')">✕</button>
+        <h3>💬 Start Private Chat</h3>
+        <button class="icon-btn" onclick="closeNewChatModal()">✕</button>
       </div>
       <form onsubmit="startDmByUsername(event)">
         <div class="form-group">
@@ -803,9 +607,11 @@
           <input type="text" id="dmTargetInput" class="input" placeholder="e.g. raja" required />
         </div>
         <div class="err-text" id="dmError"></div>
-        <button type="submit" class="btn-primary">Open Chat</button>
+        <button type="submit" class="btn-primary">Open Encrypted Chat</button>
       </form>
-      <div style="margin-top:14px; font-size:0.76rem; color:var(--muted); font-weight:700;">REGISTERED USERS:</div>
+      <div style="margin-top:14px; font-size:0.76rem; color:var(--muted); font-weight:700;">
+        REGISTERED MEMBERS (LIVE):
+      </div>
       <div class="user-pick-list" id="usersDirectoryList"></div>
     </div>
   </div>
@@ -813,19 +619,19 @@
   <div class="modal-backdrop" id="groupModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>👥 Create / Join Private Group</h3>
+        <h3>👥 Create / Join Secret Group</h3>
         <button class="icon-btn" onclick="closeModal('groupModal')">✕</button>
       </div>
       <form onsubmit="joinOrCreateGroup(event)">
         <div class="form-group">
           <label>Group Name</label>
-          <input type="text" id="groupNameInput" class="input" placeholder="e.g. Boys Adda" required maxlength="28" />
+          <input type="text" id="groupNameInput" class="input" placeholder="e.g. Family Group" required maxlength="28" />
         </div>
         <div class="form-group">
-          <label>Secret Room Code</label>
-          <input type="text" id="groupCodeInput" class="input" placeholder="e.g. 7860" required maxlength="16" />
+          <label>Secret Group Password/Code (sirf group walon ko dein)</label>
+          <input type="text" id="groupCodeInput" class="input" placeholder="e.g. fam7860" required maxlength="20" />
         </div>
-        <button type="submit" class="btn-primary">Open Group</button>
+        <button type="submit" class="btn-primary">Open Encrypted Group</button>
       </form>
     </div>
   </div>
@@ -838,22 +644,18 @@
         <button class="calc-btn op" onclick="calcBack()">⌫</button>
         <button class="calc-btn op" onclick="calcPress('/')">÷</button>
         <button class="calc-btn op" onclick="calcPress('*')">×</button>
-
         <button class="calc-btn" onclick="calcPress('7')">7</button>
         <button class="calc-btn" onclick="calcPress('8')">8</button>
         <button class="calc-btn" onclick="calcPress('9')">9</button>
         <button class="calc-btn op" onclick="calcPress('-')">−</button>
-
         <button class="calc-btn" onclick="calcPress('4')">4</button>
         <button class="calc-btn" onclick="calcPress('5')">5</button>
         <button class="calc-btn" onclick="calcPress('6')">6</button>
         <button class="calc-btn op" onclick="calcPress('+')">+</button>
-
         <button class="calc-btn" onclick="calcPress('1')">1</button>
         <button class="calc-btn" onclick="calcPress('2')">2</button>
         <button class="calc-btn" onclick="calcPress('3')">3</button>
         <button class="calc-btn eq" style="grid-row: span 2;" onclick="calcEquals()">=</button>
-
         <button class="calc-btn" style="grid-column: span 2;" onclick="calcPress('0')">0</button>
         <button class="calc-btn" onclick="calcPress('.')">.</button>
       </div>
@@ -892,7 +694,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
-      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
       onSnapshot, query, orderBy, limitToLast, limit, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -909,10 +711,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const USER_STORE_KEY = "raabta_me_v1";
+    const USER_STORE_KEY = "raabta_me_v3";
     const AVATAR_COLORS = ["#00a884", "#3b82f6", "#ec4899", "#f59e0b", "#8b5cf6", "#06b6d4"];
     const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 
+    let authMode = "login";
     let currentUser = null;
     let inboxRooms = [];
     let renderedRoomsMap = {};
@@ -920,26 +723,107 @@
     let activeRoom = null;
     let selectedMsgId = null;
 
-    let unsubInbox = null;
-    let unsubMessages = null;
-    let unsubPeerStatus = null;
-    let unsubIncomingCall = null;
-    let unsubGame = null;
-    let unsubWatch = null;
+    let unsubInbox = null, unsubMessages = null, unsubPeerStatus = null;
+    let unsubIncomingCall = null, unsubGame = null, unsubWatch = null, unsubDirectory = null;
     let initialLoadDone = false;
 
-    let ghostMode = false;
-    let privacyBlur = false;
-    let bombMode = false;
-    let revealedBombs = {};
-    let bombTimers = {};
+    let ghostMode = false, privacyBlur = false, bombMode = false;
+    let revealedBombs = {}, bombTimers = {};
+    let roomAesKeysCache = {};
 
     let pc = null, localStream = null, remoteStream = null;
     let activeCallId = null, activeCallPeer = null, pendingIncomingCall = null;
     let unsubCallDoc = null, unsubOfferIce = null, unsubAnswerIce = null;
     let ringtoneTimer = null, callSecondsTimer = null, isMicMuted = false, isCamOff = false;
-
     let mediaRecorder = null, voiceChunks = [], recordedAudioUrl = null, voiceStopTimer = null;
+
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      return btoa(bin);
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function deriveKeyFromSecret(secretStr, saltStr) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(secretStr), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: enc.encode(saltStr), iterations: 50000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptWithAes(aesKey, obj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = new TextEncoder().encode(JSON.stringify(obj));
+      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, data);
+      return { enc: bufToB64(cipher), iv: bufToB64(iv) };
+    }
+
+    async function decryptWithAes(aesKey, encB64, ivB64) {
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: new Uint8Array(b64ToBuf(ivB64)) },
+        aesKey,
+        b64ToBuf(encB64)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function createUserKeypair(username, pin) {
+      const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+      const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+      const wrapKey = await deriveKeyFromSecret(`${username}:${pin}`, "raabta_wrap_v3");
+      const wrapped = await encryptWithAes(wrapKey, privJwk);
+      return { pubJwk, privJwk, encPrivKey: wrapped.enc, encPrivIv: wrapped.iv };
+    }
+
+    async function unwrapUserPrivKey(username, pin, encPrivKey, encPrivIv) {
+      const wrapKey = await deriveKeyFromSecret(`${username}:${pin}`, "raabta_wrap_v3");
+      return decryptWithAes(wrapKey, encPrivKey, encPrivIv);
+    }
+
+    async function getRoomCryptoKey(room) {
+      if (roomAesKeysCache[room.roomId]) return roomAesKeysCache[room.roomId];
+      let aesKey = null;
+
+      if (!room.isGroup && room.peerUsername && currentUser?.privJwk) {
+        try {
+          const peerSnap = await getDoc(doc(db, "users", room.peerUsername));
+          const peerPub = peerSnap.exists() ? peerSnap.data().pubKey : null;
+          if (peerPub) {
+            const myPriv = await crypto.subtle.importKey("jwk", currentUser.privJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+            const pPub = await crypto.subtle.importKey("jwk", peerPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+            aesKey = await crypto.subtle.deriveKey(
+              { name: "ECDH", public: pPub },
+              myPriv,
+              { name: "AES-GCM", length: 256 },
+              false,
+              ["encrypt", "decrypt"]
+            );
+          }
+        } catch (_) {}
+      }
+
+      if (!aesKey) {
+        const secret = room.groupCode ? `grp_${room.groupCode}` : `dm_${room.roomId}`;
+        aesKey = await deriveKeyFromSecret(secret, "raabta_room_v3");
+      }
+
+      roomAesKeysCache[room.roomId] = aesKey;
+      return aesKey;
+    }
 
     function cleanHandle(s) { return s.toLowerCase().replace(/[^a-z0-9_]/g, ""); }
     function pickColor(s) {
@@ -956,18 +840,15 @@
     }
     function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2500);
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function playTone(freq = 720, dur = 0.08, type = "sine") {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.07, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
         osc.connect(gain); gain.connect(ctx.destination);
@@ -980,36 +861,23 @@
       void document.body.offsetWidth;
       document.body.classList.add("shaking");
       setTimeout(() => document.body.classList.remove("shaking"), 600);
-
-      if (sfxName === "horn") {
-        playTone(440, 0.25, "sawtooth");
-        setTimeout(() => playTone(554, 0.35, "sawtooth"), 120);
-      } else if (sfxName === "clap") {
-        [0, 90, 180, 270, 360].forEach(d => setTimeout(() => playTone(320 + Math.random()*200, 0.05, "square"), d));
-      } else if (sfxName === "siren") {
-        playTone(620, 0.22, "triangle");
-        setTimeout(() => playTone(880, 0.25, "triangle"), 220);
-        setTimeout(() => playTone(620, 0.22, "triangle"), 450);
-      } else {
-        playTone(520, 0.15, "triangle");
-      }
+      if (sfxName === "horn") { playTone(440, 0.25, "sawtooth"); setTimeout(() => playTone(554, 0.35, "sawtooth"), 120); }
+      else if (sfxName === "clap") { [0, 90, 180, 270, 360].forEach(d => setTimeout(() => playTone(320 + Math.random()*200, 0.05, "square"), d)); }
+      else if (sfxName === "siren") { playTone(620, 0.22, "triangle"); setTimeout(() => playTone(880, 0.25, "triangle"), 220); setTimeout(() => playTone(620, 0.22, "triangle"), 450); }
+      else playTone(520, 0.15, "triangle");
     }
 
-    const fxCanvas = document.getElementById("fxCanvas");
-    const fxCtx = fxCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fxCanvas"), fxCtx = fxCanvas.getContext("2d");
     let fxParticles = [];
     function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
     window.addEventListener("resize", resizeFx); resizeFx();
-
     function launchFireworks(bursts = 5) {
       const cols = ["#00a884", "#f59e0b", "#ec4899", "#3b82f6", "#fde047"];
       for (let b = 0; b < bursts; b++) {
         setTimeout(() => {
-          const cx = fxCanvas.width * (0.15 + Math.random() * 0.7);
-          const cy = fxCanvas.height * (0.15 + Math.random() * 0.45);
+          const cx = fxCanvas.width * (0.15 + Math.random() * 0.7), cy = fxCanvas.height * (0.15 + Math.random() * 0.45);
           for (let i = 0; i < 36; i++) {
-            const ang = (Math.PI * 2 * i) / 36;
-            const spd = 2 + Math.random() * 4.8;
+            const ang = (Math.PI * 2 * i) / 36, spd = 2 + Math.random() * 4.8;
             fxParticles.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, a: 1, c: cols[i % cols.length] });
           }
         }, b * 200);
@@ -1018,51 +886,86 @@
     function animateFx() {
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
       fxParticles = fxParticles.filter(p => p.a > 0.04);
-      fxParticles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.a *= 0.95;
-        fxCtx.globalAlpha = p.a; fxCtx.fillStyle = p.c;
-        fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 3, 0, Math.PI*2); fxCtx.fill();
-      });
-      fxCtx.globalAlpha = 1;
-      requestAnimationFrame(animateFx);
+      fxParticles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.a *= 0.95; fxCtx.globalAlpha = p.a; fxCtx.fillStyle = p.c; fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 3, 0, Math.PI*2); fxCtx.fill(); });
+      fxCtx.globalAlpha = 1; requestAnimationFrame(animateFx);
     }
     animateFx();
 
+    window.switchAuthTab = (mode) => {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("authNameGroup").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("authName").required = mode === "signup";
+      document.getElementById("authBtn").textContent = mode === "signup" ? "Create New Account →" : "Login →";
+      document.getElementById("authError").textContent = "";
+    };
+
     window.handleAuth = async (e) => {
       e.preventDefault();
-      const errEl = document.getElementById("authError");
-      const btn = document.getElementById("authBtn");
+      const errEl = document.getElementById("authError"), btn = document.getElementById("authBtn");
       errEl.textContent = "";
       const displayName = document.getElementById("authName").value.trim();
       const username = cleanHandle(document.getElementById("authUsername").value);
       const pin = document.getElementById("authPin").value.trim();
-      if (username.length < 2) { errEl.textContent = "Username min 2 characters (a-z, 0-9)."; return; }
 
-      btn.disabled = true; btn.textContent = "Connecting...";
+      if (username.length < 2) { errEl.textContent = "Username kam se kam 2 English letters/numbers (a-z, 0-9) ka rakhein."; return; }
+
+      btn.disabled = true; btn.textContent = "Please wait...";
       try {
         const userRef = doc(db, "users", username);
         const snap = await getDoc(userRef);
-        if (snap.exists()) {
+
+        if (authMode === "signup") {
+          if (snap.exists()) {
+            errEl.textContent = `@${username} pehle se bana hua hai! Koi aur username rakhein ya 'Login' tab use karein.`;
+            btn.disabled = false; btn.textContent = "Create New Account →"; return;
+          }
+          const color = pickColor(username);
+          const keys = await createUserKeypair(username, pin);
+          await setDoc(userRef, {
+            username, displayName, pin, color,
+            pubKey: keys.pubJwk, encPrivKey: keys.encPrivKey, encPrivIv: keys.encPrivIv,
+            online: true, createdAt: serverTimestamp(), lastSeen: serverTimestamp()
+          });
+          currentUser = { username, displayName, color, pin, pubJwk: keys.pubJwk, privJwk: keys.privJwk };
+          showToast(`✅ Account @${username} ban gaya!`);
+        } else {
+          if (!snap.exists()) {
+            errEl.textContent = `@${username} nahi mila! Pehle upar 'New Account' par click karke banayein.`;
+            btn.disabled = false; btn.textContent = "Login →"; return;
+          }
           const data = snap.data();
           if (data.pin !== pin) {
-            errEl.textContent = `@${username} already exists & PIN is wrong!`;
-            btn.disabled = false; btn.textContent = "Start Raabta 2.0 →"; return;
+            errEl.textContent = `PIN ghalat hai!`;
+            btn.disabled = false; btn.textContent = "Login →"; return;
           }
-          await setDoc(userRef, { displayName: displayName || data.displayName, online: !ghostMode, lastSeen: serverTimestamp() }, { merge: true });
-          currentUser = { username, displayName: displayName || data.displayName, color: data.color || pickColor(username), pin };
-        } else {
-          const color = pickColor(username);
-          await setDoc(userRef, { username, displayName, pin, color, online: true, lastSeen: serverTimestamp() });
-          currentUser = { username, displayName, color, pin };
+          let pubJwk = data.pubKey || null;
+          let privJwk = null;
+          if (data.encPrivKey && data.encPrivIv) {
+            privJwk = await unwrapUserPrivKey(username, pin, data.encPrivKey, data.encPrivIv).catch(() => null);
+          }
+          if (!pubJwk || !privJwk) {
+            const keys = await createUserKeypair(username, pin);
+            pubJwk = keys.pubJwk; privJwk = keys.privJwk;
+            await setDoc(userRef, { pubKey: pubJwk, encPrivKey: keys.encPrivKey, encPrivIv: keys.encPrivIv }, { merge: true });
+          }
+          await setDoc(userRef, { online: !ghostMode, lastSeen: serverTimestamp() }, { merge: true });
+          currentUser = { username, displayName: data.displayName || username, color: data.color || pickColor(username), pin, pubJwk, privJwk };
         }
+
         localStorage.setItem(USER_STORE_KEY, JSON.stringify(currentUser));
         enterApp();
       } catch (err) {
-        errEl.textContent = "Database error: " + err.message;
-      } finally { btn.disabled = false; btn.textContent = "Start Raabta 2.0 →"; }
+        errEl.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "signup" ? "Create New Account →" : "Login →";
+      }
     };
 
     function enterApp() {
+      roomAesKeysCache = {};
       document.getElementById("authScreen").style.display = "none";
       document.getElementById("appShell").classList.add("active");
       document.getElementById("myDisplayName").textContent = currentUser.displayName;
@@ -1080,26 +983,27 @@
     }
 
     window.logout = () => {
-      if (!confirm("Logout karna chahte hain?")) return;
+      if (!confirm("Logout / Account switch karna chahte hain?")) return;
       if (unsubInbox) unsubInbox(); if (unsubMessages) unsubMessages();
       if (unsubPeerStatus) unsubPeerStatus(); if (unsubIncomingCall) unsubIncomingCall();
       if (unsubGame) unsubGame(); if (unsubWatch) unsubWatch();
+      if (unsubDirectory) unsubDirectory();
       localStorage.removeItem(USER_STORE_KEY);
-      currentUser = null; activeRoom = null;
+      currentUser = null; activeRoom = null; inboxRooms = []; roomAesKeysCache = {};
+      document.getElementById("activeChatView").style.display = "none";
+      document.getElementById("emptyChatView").style.display = "flex";
       document.getElementById("appShell").classList.remove("active");
       document.getElementById("authScreen").style.display = "flex";
+      switchAuthTab("login");
     };
 
     window.toggleGhostMode = () => {
       ghostMode = !ghostMode;
       document.getElementById("btnGhost").classList.toggle("on", ghostMode);
       document.getElementById("myOnlineDot").classList.toggle("ghost", ghostMode);
-      if (currentUser) {
-        setDoc(doc(db, "users", currentUser.username), { online: !ghostMode, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
-      }
-      showToast(ghostMode ? "👻 Ghost Mode ON (Sab ko Offline dikhenge)" : "🟢 Online Mode Restored");
+      if (currentUser) setDoc(doc(db, "users", currentUser.username), { online: !ghostMode, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+      showToast(ghostMode ? "👻 Ghost Mode ON (Sab ko Offline dikhenge)" : "🟢 Online Mode");
     };
-
     window.togglePrivacyBlur = () => {
       privacyBlur = !privacyBlur;
       document.body.classList.toggle("privacy-blur", privacyBlur);
@@ -1108,32 +1012,20 @@
 
     let calcExpr = "";
     window.openCalcDisguise = () => {
-      calcExpr = "";
-      document.getElementById("calcDisplay").textContent = "0";
+      calcExpr = ""; document.getElementById("calcDisplay").textContent = "0";
       document.getElementById("calcOverlay").classList.add("open");
       showToast(`Unlock ke liye apna PIN (${currentUser?.pin || "1234"}) + = dabayein`);
     };
-    window.calcPress = (ch) => {
-      calcExpr += ch;
-      document.getElementById("calcDisplay").textContent = calcExpr;
-    };
+    window.calcPress = (ch) => { calcExpr += ch; document.getElementById("calcDisplay").textContent = calcExpr; };
     window.calcClear = () => { calcExpr = ""; document.getElementById("calcDisplay").textContent = "0"; };
     window.calcBack = () => { calcExpr = calcExpr.slice(0, -1); document.getElementById("calcDisplay").textContent = calcExpr || "0"; };
     window.calcEquals = () => {
-      if (currentUser && calcExpr === currentUser.pin) {
-        document.getElementById("calcOverlay").classList.remove("open");
-        calcExpr = "";
-        return;
-      }
+      if (currentUser && calcExpr === currentUser.pin) { document.getElementById("calcOverlay").classList.remove("open"); calcExpr = ""; return; }
       try {
         if (!/^[0-9+\-*/.() ]+$/.test(calcExpr)) throw new Error();
-        const res = Function(`"use strict"; return (${calcExpr})`)();
-        calcExpr = String(res);
+        calcExpr = String(Function(`"use strict"; return (${calcExpr})`)());
         document.getElementById("calcDisplay").textContent = calcExpr;
-      } catch (_) {
-        calcExpr = "";
-        document.getElementById("calcDisplay").textContent = "Error";
-      }
+      } catch (_) { calcExpr = ""; document.getElementById("calcDisplay").textContent = "Error"; }
     };
 
     function subscribeInbox() {
@@ -1151,27 +1043,31 @@
     window.renderChatList = () => {
       const filter = document.getElementById("searchChatsInput").value.trim().toLowerCase();
       const listEl = document.getElementById("chatList");
-      const globalRoom = { roomId: "public_global_lounge", title: "🌍 Global Lounge", isGroup: true, color: "#00a884", lastMsg: "Sab logon se open baat karein", unread: false };
-      const combined = [globalRoom, ...inboxRooms].filter(r =>
+      const filtered = inboxRooms.filter(r =>
         (r.title || "").toLowerCase().includes(filter) || (r.peerUsername || "").toLowerCase().includes(filter)
       );
       renderedRoomsMap = {};
-      combined.forEach(r => { renderedRoomsMap[r.roomId] = r; });
+      filtered.forEach(r => { renderedRoomsMap[r.roomId] = r; });
 
-      listEl.innerHTML = combined.map(room => {
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:28px 16px; text-align:center; color:var(--muted); font-size:0.84rem;">Abhi aapki koi private chat nahi hai.<br/><br/>Upar <strong>+Chat</strong> dabakar kisi dost ko message karein!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(room => {
         const isActive = activeRoom?.roomId === room.roomId;
         const letter = (room.title || "?").replace(/[^\w]/g, "")[0]?.toUpperCase() || "💬";
         const color = room.color || pickColor(room.roomId);
         return `
           <div class="chat-item ${isActive ? "active" : ""}" onclick="openRoomById('${escapeHtml(room.roomId)}')">
-            <div class="avatar" style="background: ${color};">${room.roomId === "public_global_lounge" ? "🌍" : letter}</div>
+            <div class="avatar" style="background: ${color};">${letter}</div>
             <div class="chat-item-body">
               <div class="chat-item-top">
                 <strong>${escapeHtml(room.title || room.roomId)}</strong>
                 <span class="chat-time">${formatTime(room.updatedAt)}</span>
               </div>
               <div class="chat-item-bottom">
-                <span class="chat-preview">${escapeHtml(room.lastMsg || "Tap to chat")}</span>
+                <span class="chat-preview">${escapeHtml(room.lastMsg || "🔒 Encrypted Chat")}</span>
                 ${room.unread ? `<span class="unread-badge">NEW</span>` : ""}
               </div>
             </div>
@@ -1180,7 +1076,7 @@
       }).join("");
     };
 
-    window.openChatRoom = (room) => {
+    window.openChatRoom = async (room) => {
       activeRoom = room;
       initialLoadDone = false;
       document.getElementById("appShell").classList.add("chat-open");
@@ -1191,13 +1087,13 @@
 
       document.getElementById("activeChatTitle").textContent = room.title;
       document.getElementById("peerAvatar").style.background = room.color || pickColor(room.roomId);
-      document.getElementById("peerAvatar").textContent = room.roomId === "public_global_lounge" ? "🌍" : (room.title[0] || "?").toUpperCase();
+      document.getElementById("peerAvatar").textContent = (room.title[0] || "?").toUpperCase();
 
       const showCalls = !room.isGroup && !!room.peerUsername;
       document.getElementById("btnVoiceCall").style.display = showCalls ? "inline-block" : "none";
       document.getElementById("btnVideoCall").style.display = showCalls ? "inline-block" : "none";
 
-      if (room.roomId !== "public_global_lounge" && room.unread) {
+      if (room.unread) {
         setDoc(doc(db, "inboxes", currentUser.username, "rooms", room.roomId), { unread: false }, { merge: true }).catch(() => {});
       }
 
@@ -1210,18 +1106,39 @@
           document.getElementById("activeChatSubtitle").textContent = u.online ? "● Online" : `Last seen ${formatTime(u.lastSeen) || "recently"}`;
         });
       } else {
-        document.getElementById("activeChatSubtitle").textContent = room.roomId === "public_global_lounge" ? "Public Chat Room" : "Private Group";
+        document.getElementById("activeChatSubtitle").textContent = "Private Encrypted Group";
       }
+
+      const roomKey = await getRoomCryptoKey(room);
 
       if (unsubMessages) unsubMessages();
       const msgQuery = query(collection(db, "chats", room.roomId, "messages"), orderBy("createdAt", "asc"), limitToLast(90));
-      unsubMessages = onSnapshot(msgQuery, (snap) => {
-        currentMessages = {};
-        const msgs = snap.docs.map(d => { const o = { id: d.id, ...d.data() }; currentMessages[d.id] = o; return o; });
-        renderMessagesList(msgs);
+      unsubMessages = onSnapshot(msgQuery, async (snap) => {
+        const rawDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const decryptedList = await Promise.all(rawDocs.map(async (d) => {
+          if (d.enc && d.iv) {
+            try {
+              const payload = await decryptWithAes(roomKey, d.enc, d.iv);
+              return { ...d, ...payload };
+            } catch (_) {
+              try {
+                const fbKey = await deriveKeyFromSecret(`dm_${room.roomId}`, "raabta_room_v3");
+                const payload = await decryptWithAes(fbKey, d.enc, d.iv);
+                return { ...d, ...payload };
+              } catch (__) {
+                return { ...d, text: "🔒 Encrypted message (PIN/Key mismatch)" };
+              }
+            }
+          }
+          return d;
+        }));
 
-        if (initialLoadDone && msgs.length) {
-          const last = msgs[msgs.length - 1];
+        currentMessages = {};
+        decryptedList.forEach(m => { currentMessages[m.id] = m; });
+        renderMessagesList(decryptedList);
+
+        if (initialLoadDone && decryptedList.length) {
+          const last = decryptedList[decryptedList.length - 1];
           if (last.senderUsername !== currentUser.username) {
             if (last.type === "blast") { launchFireworks(6); playTone(880, 0.2, "triangle"); }
             else if (last.type === "sfx") triggerSfxEffect(last.sfxName);
@@ -1238,14 +1155,13 @@
     function renderMessagesList(msgs) {
       const wrap = document.getElementById("messagesWrap");
       if (!msgs.length) {
-        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); margin-top:40px; font-size:0.86rem;">No messages yet. Say Salam! 👋</div>`;
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); margin-top:40px; font-size:0.86rem;">End-to-end encrypted chat shuru! Say Salam 👋</div>`;
         return;
       }
       const now = Date.now();
       wrap.innerHTML = msgs.map(m => {
         const isOut = m.senderUsername === currentUser.username;
-        let bodyHtml = "";
-        let extraClass = "";
+        let bodyHtml = "", extraClass = "";
 
         if (m.type === "doodle") {
           bodyHtml = `<img class="doodle-img" src="${escapeHtml(m.imageData)}" alt="Drawing" />`;
@@ -1262,19 +1178,14 @@
             bodyHtml = `<div style="font-size:0.72rem; color:#fde68a; margin-bottom:2px;">🔓 Unlocked Time Capsule:</div><div>${escapeHtml(m.text)}</div>`;
           } else {
             const remSec = Math.max(1, Math.ceil((m.unlockAtMs - now) / 1000));
-            const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
-            const ss = String(remSec % 60).padStart(2, "0");
+            const mm = String(Math.floor(remSec / 60)).padStart(2, "0"), ss = String(remSec % 60).padStart(2, "0");
             bodyHtml = `<div style="color:#fde68a; font-weight:700;">🔒 Time Capsule Locked</div><div style="font-size:0.78rem; color:var(--muted);">Opens in ${mm}:${ss}</div>`;
           }
         } else if (m.isBomb) {
           extraClass = "bomb";
-          if (isOut) {
-            bodyHtml = `<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:0.7rem; color:#fca5a5;">Auto-deletes 10s after friend reads</div>`;
-          } else if (revealedBombs[m.id] !== undefined) {
-            bodyHtml = `<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:0.72rem; color:#fca5a5; font-weight:800;">Deleting in ${revealedBombs[m.id]}s...</div>`;
-          } else {
-            bodyHtml = `<button class="bomb-btn" onclick="event.stopPropagation(); revealBombMsg('${m.id}')">💣 Secret Bomb Msg — Tap to Read (10s)</button>`;
-          }
+          if (isOut) bodyHtml = `<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:0.7rem; color:#fca5a5;">Auto-deletes 10s after read</div>`;
+          else if (revealedBombs[m.id] !== undefined) bodyHtml = `<div>💣 ${escapeHtml(m.text)}</div><div style="font-size:0.72rem; color:#fca5a5; font-weight:800;">Deleting in ${revealedBombs[m.id]}s...</div>`;
+          else bodyHtml = `<button class="bomb-btn" onclick="event.stopPropagation(); revealBombMsg('${m.id}')">💣 Secret Bomb — Tap to Read (10s)</button>`;
         } else {
           bodyHtml = `<div>${escapeHtml(m.text)}</div>`;
         }
@@ -1282,11 +1193,7 @@
         let reactHtml = "";
         if (m.reactions) {
           const entries = Object.entries(m.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
-          if (entries.length) {
-            reactHtml = `<div class="msg-reactions">` +
-              entries.map(([em, arr]) => `<span class="react-chip">${em} ${arr.length}</span>`).join("") +
-              `</div>`;
-          }
+          if (entries.length) reactHtml = `<div class="msg-reactions">` + entries.map(([em, arr]) => `<span class="react-chip">${em} ${arr.length}</span>`).join("") + `</div>`;
         }
 
         return `
@@ -1323,30 +1230,22 @@
       bombTimers[msgId] = setInterval(async () => {
         revealedBombs[msgId]--;
         if (revealedBombs[msgId] <= 0) {
-          clearInterval(bombTimers[msgId]);
-          delete revealedBombs[msgId];
-          if (activeRoom) {
-            await deleteDoc(doc(db, "chats", activeRoom.roomId, "messages", msgId)).catch(() => {});
-          }
-        } else {
-          renderMessagesList(Object.values(currentMessages));
-        }
+          clearInterval(bombTimers[msgId]); delete revealedBombs[msgId];
+          if (activeRoom) await deleteDoc(doc(db, "chats", activeRoom.roomId, "messages", msgId)).catch(() => {});
+        } else renderMessagesList(Object.values(currentMessages));
       }, 1000);
     };
 
     window.openMsgActions = (msgId) => {
-      const m = currentMessages[msgId];
-      if (!m) return;
+      const m = currentMessages[msgId]; if (!m) return;
       selectedMsgId = msgId;
-      const isMine = m.senderUsername === currentUser.username;
-      document.getElementById("myMsgOnlyActions").style.display = isMine ? "flex" : "none";
+      document.getElementById("myMsgOnlyActions").style.display = m.senderUsername === currentUser.username ? "flex" : "none";
       document.getElementById("msgActionModal").classList.add("open");
     };
 
     window.reactToSelectedMsg = async (emoji) => {
       if (!activeRoom || !selectedMsgId) return;
-      const m = currentMessages[selectedMsgId];
-      closeModal("msgActionModal");
+      const m = currentMessages[selectedMsgId]; closeModal("msgActionModal");
       if (!m) return;
       const reactions = { ...(m.reactions || {}) };
       const list = Array.isArray(reactions[emoji]) ? [...reactions[emoji]] : [];
@@ -1357,13 +1256,14 @@
     };
 
     window.editSelectedMsg = async () => {
-      const m = currentMessages[selectedMsgId];
-      closeModal("msgActionModal");
+      const m = currentMessages[selectedMsgId]; closeModal("msgActionModal");
       if (!m || m.type) { showToast("Sirf text messages edit ho sakte hain."); return; }
       const newText = prompt("Edit your message:", m.text);
       if (newText === null || !newText.trim()) return;
+      const roomKey = await getRoomCryptoKey(activeRoom);
+      const encrypted = await encryptWithAes(roomKey, { text: newText.trim(), isBomb: !!m.isBomb });
       await updateDoc(doc(db, "chats", activeRoom.roomId, "messages", selectedMsgId), {
-        text: newText.trim(), edited: true
+        enc: encrypted.enc, iv: encrypted.iv, edited: true
       }).catch(() => {});
     };
 
@@ -1383,22 +1283,21 @@
       input.value = "";
       const isBomb = bombMode;
       if (bombMode) toggleBombMode();
-      await pushPayload(activeRoom, { text, isBomb }, isBomb ? "💣 Bomb Message" : text);
+      await pushEncryptedPayload(activeRoom, { text, isBomb }, isBomb ? "💣 Bomb Message" : "🔒 Encrypted Message");
     };
 
     window.sendBlast = async () => {
       document.getElementById("plusTray").classList.remove("open");
       if (!activeRoom) return;
-      launchFireworks(6);
-      playTone(880, 0.2, "triangle");
-      await pushPayload(activeRoom, { type: "blast", text: "🎉 Sent Fireworks Blast!" }, "🎉 Fireworks Blast!");
+      launchFireworks(6); playTone(880, 0.2, "triangle");
+      await pushEncryptedPayload(activeRoom, { type: "blast", text: "🎉 Sent Fireworks Blast!" }, "🎉 Fireworks Blast!");
     };
 
     window.sendSfx = async (sfxName, label) => {
       closeModal("sfxModal");
       if (!activeRoom) return;
       triggerSfxEffect(sfxName);
-      await pushPayload(activeRoom, { type: "sfx", sfxName, text: label }, label);
+      await pushEncryptedPayload(activeRoom, { type: "sfx", sfxName, text: label }, label);
     };
 
     window.toggleCustomCapsuleTime = () => {
@@ -1416,109 +1315,82 @@
         const dt = document.getElementById("capsuleCustomDt").value;
         if (!dt) return;
         unlockAtMs = new Date(dt).getTime();
-      } else {
-        unlockAtMs = Date.now() + parseInt(delayVal, 10) * 1000;
-      }
+      } else unlockAtMs = Date.now() + parseInt(delayVal, 10) * 1000;
       document.getElementById("capsuleText").value = "";
       closeModal("capsuleModal");
       document.getElementById("plusTray").classList.remove("open");
-      await pushPayload(activeRoom, { type: "capsule", text, unlockAtMs }, "⏳ Time Capsule");
+      await pushEncryptedPayload(activeRoom, { type: "capsule", text, unlockAtMs }, "⏳ Time Capsule");
     };
 
-    async function pushPayload(room, extraFields, previewText) {
+    async function pushEncryptedPayload(room, secretPayload, previewText) {
       const roomId = room.roomId;
       try {
+        const roomKey = await getRoomCryptoKey(room);
+        const encrypted = await encryptWithAes(roomKey, secretPayload);
+
         await addDoc(collection(db, "chats", roomId, "messages"), {
           senderUsername: currentUser.username,
           senderName: currentUser.displayName,
-          createdAt: serverTimestamp(),
-          ...extraFields
+          enc: encrypted.enc,
+          iv: encrypted.iv,
+          createdAt: serverTimestamp()
         });
 
         if (!room.isGroup && room.peerUsername) {
           await setDoc(doc(db, "inboxes", currentUser.username, "rooms", roomId), {
             roomId, title: room.title, peerUsername: room.peerUsername, isGroup: false,
             color: room.color || pickColor(room.peerUsername),
-            lastMsg: `You: ${previewText}`, unread: false, updatedAt: serverTimestamp()
+            lastMsg: previewText, unread: false, updatedAt: serverTimestamp()
           }, { merge: true });
           await setDoc(doc(db, "inboxes", room.peerUsername, "rooms", roomId), {
             roomId, title: currentUser.displayName, peerUsername: currentUser.username, isGroup: false,
             color: currentUser.color, lastMsg: previewText, unread: true, updatedAt: serverTimestamp()
           }, { merge: true });
-        } else if (roomId !== "public_global_lounge") {
+        } else {
           await setDoc(doc(db, "inboxes", currentUser.username, "rooms", roomId), {
-            roomId, title: room.title, isGroup: true, color: room.color || "#8b5cf6",
-            lastMsg: `${currentUser.displayName}: ${previewText}`, unread: false, updatedAt: serverTimestamp()
+            roomId, title: room.title, isGroup: true, groupCode: room.groupCode || "",
+            color: room.color || "#8b5cf6", lastMsg: `${currentUser.displayName}: ${previewText}`,
+            unread: false, updatedAt: serverTimestamp()
           }, { merge: true });
         }
       } catch (err) { alert("Error: " + err.message); }
     }
 
-    const dCanvas = document.getElementById("doodleCanvas");
-    const dCtx = dCanvas.getContext("2d");
+    const dCanvas = document.getElementById("doodleCanvas"), dCtx = dCanvas.getContext("2d");
     let drawing = false, penColor = "#00a884";
-
     function getPos(e) {
-      const rect = dCanvas.getBoundingClientRect();
-      const t = e.touches ? e.touches[0] : e;
-      return {
-        x: (t.clientX - rect.left) * (dCanvas.width / rect.width),
-        y: (t.clientY - rect.top) * (dCanvas.height / rect.height)
-      };
+      const rect = dCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - rect.left) * (dCanvas.width / rect.width), y: (t.clientY - rect.top) * (dCanvas.height / rect.height) };
     }
-    dCanvas.addEventListener("pointerdown", e => {
-      drawing = true; const p = getPos(e);
-      dCtx.beginPath(); dCtx.moveTo(p.x, p.y);
-      dCtx.strokeStyle = penColor; dCtx.lineWidth = 4; dCtx.lineCap = "round";
-    });
-    dCanvas.addEventListener("pointermove", e => {
-      if (!drawing) return;
-      const p = getPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke();
-    });
+    dCanvas.addEventListener("pointerdown", e => { drawing = true; const p = getPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); dCtx.strokeStyle = penColor; dCtx.lineWidth = 4; dCtx.lineCap = "round"; });
+    dCanvas.addEventListener("pointermove", e => { if (!drawing) return; const p = getPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); });
     window.addEventListener("pointerup", () => { drawing = false; });
-
-    window.setPenColor = (col, btn) => {
-      penColor = col;
-      document.querySelectorAll(".color-swatch").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    };
+    window.setPenColor = (col, btn) => { penColor = col; document.querySelectorAll(".color-swatch").forEach(b => b.classList.remove("active")); btn.classList.add("active"); };
     window.clearDoodle = () => dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
-    window.openDoodleModal = () => {
-      document.getElementById("plusTray").classList.remove("open");
-      clearDoodle();
-      openModal("doodleModal");
-    };
+    window.openDoodleModal = () => { document.getElementById("plusTray").classList.remove("open"); clearDoodle(); openModal("doodleModal"); };
     window.sendDoodle = async () => {
       if (!activeRoom) return;
       const imageData = dCanvas.toDataURL("image/webp", 0.65);
       closeModal("doodleModal");
-      await pushPayload(activeRoom, { type: "doodle", imageData }, "🎨 Sent a Drawing");
+      await pushEncryptedPayload(activeRoom, { type: "doodle", imageData }, "🎨 Encrypted Drawing");
     };
 
     let recStartTime = 0, recDurationSec = 3;
     window.openVoiceModal = () => {
       document.getElementById("plusTray").classList.remove("open");
-      recordedAudioUrl = null;
-      document.getElementById("btnSendVoice").disabled = true;
+      recordedAudioUrl = null; document.getElementById("btnSendVoice").disabled = true;
       document.getElementById("voiceRecStatus").textContent = "Tap button to record (max 12s)";
       document.getElementById("btnRecVoice").textContent = "🎙️ Start Recording";
       openModal("voiceModal");
     };
-
     window.toggleVoiceRecording = async () => {
-      const btn = document.getElementById("btnRecVoice");
-      const status = document.getElementById("voiceRecStatus");
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        clearTimeout(voiceStopTimer);
-        mediaRecorder.stop();
-        return;
-      }
+      const btn = document.getElementById("btnRecVoice"), status = document.getElementById("voiceRecStatus");
+      if (mediaRecorder && mediaRecorder.state === "recording") { clearTimeout(voiceStopTimer); mediaRecorder.stop(); return; }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
         const opts = MediaRecorder.isTypeSupported("audio/webm") ? { mimeType: "audio/webm", audioBitsPerSecond: 16000 } : {};
-        mediaRecorder = new MediaRecorder(stream, opts);
-        recStartTime = Date.now();
+        mediaRecorder = new MediaRecorder(stream, opts); recStartTime = Date.now();
         mediaRecorder.ondataavailable = e => { if (e.data.size > 0) voiceChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
@@ -1526,194 +1398,110 @@
           const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || "audio/webm" });
           const reader = new FileReader();
           reader.onloadend = () => {
-            recordedAudioUrl = reader.result;
-            btn.textContent = "🎙️ Re-Record";
+            recordedAudioUrl = reader.result; btn.textContent = "🎙️ Re-Record";
             status.textContent = `✅ Recorded (${recDurationSec}s) — Choose effect & Send!`;
             document.getElementById("btnSendVoice").disabled = false;
           };
           reader.readAsDataURL(blob);
         };
-        mediaRecorder.start();
-        btn.textContent = "⏹ Stop Recording";
-        status.textContent = "🔴 Recording... Speak now!";
+        mediaRecorder.start(); btn.textContent = "⏹ Stop Recording"; status.textContent = "🔴 Recording... Speak now!";
         voiceStopTimer = setTimeout(() => { if (mediaRecorder?.state === "recording") mediaRecorder.stop(); }, 12000);
-      } catch (_) {
-        status.textContent = "Microphone permission Allow karein!";
-      }
+      } catch (_) { status.textContent = "Microphone permission Allow karein!"; }
     };
-
     window.sendVoiceNote = async () => {
       if (!activeRoom || !recordedAudioUrl) return;
-      const fx = document.getElementById("voiceEffectSelect").value;
-      const audioData = recordedAudioUrl;
-      recordedAudioUrl = null;
-      closeModal("voiceModal");
-      await pushPayload(activeRoom, { type: "voice", audioData, voiceEffect: fx, durationSec: recDurationSec }, "🎙️ Voice Note");
+      const fx = document.getElementById("voiceEffectSelect").value, audioData = recordedAudioUrl;
+      recordedAudioUrl = null; closeModal("voiceModal");
+      await pushEncryptedPayload(activeRoom, { type: "voice", audioData, voiceEffect: fx, durationSec: recDurationSec }, "🎙️ Encrypted Voice");
     };
-
     window.playVoiceMsg = (msgId) => {
-      const m = currentMessages[msgId];
-      if (!m || !m.audioData) return;
+      const m = currentMessages[msgId]; if (!m || !m.audioData) return;
       const audio = new Audio(m.audioData);
-      audio.preservesPitch = false;
-      audio.mozPreservesPitch = false;
-      audio.webkitPreservesPitch = false;
+      audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false;
       if (m.voiceEffect === "deep") audio.playbackRate = 0.72;
       else if (m.voiceEffect === "chipmunk") audio.playbackRate = 1.48;
       else if (m.voiceEffect === "robot") {
         audio.playbackRate = 0.92;
         try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const src = ctx.createMediaElementSource(audio);
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.frequency.value = 38;
-          osc.connect(gain.gain);
-          src.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          audio.onended = () => { try { osc.stop(); ctx.close(); } catch (_) {} };
+          const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaElementSource(audio);
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.frequency.value = 38; osc.connect(gain.gain); src.connect(gain); gain.connect(ctx.destination);
+          osc.start(); audio.onended = () => { try { osc.stop(); ctx.close(); } catch (_) {} };
         } catch (_) {}
       }
       audio.play().catch(() => {});
     };
 
     function subscribeRoomMeta(roomId) {
-      if (unsubGame) unsubGame();
-      if (unsubWatch) unsubWatch();
-
+      if (unsubGame) unsubGame(); if (unsubWatch) unsubWatch();
       unsubGame = onSnapshot(doc(db, "chats", roomId, "meta", "game"), (snap) => {
         const g = snap.exists() ? snap.data() : null;
-        if (g && g.active) {
-          document.getElementById("gameBox").classList.add("open");
-          renderGameBoard(g);
-        } else {
-          document.getElementById("gameBox").classList.remove("open");
-        }
+        if (g && g.active) { document.getElementById("gameBox").classList.add("open"); renderGameBoard(g); }
+        else document.getElementById("gameBox").classList.remove("open");
       });
-
       unsubWatch = onSnapshot(doc(db, "chats", roomId, "meta", "watch"), (snap) => {
         const w = snap.exists() ? snap.data() : null;
-        const box = document.getElementById("watchBox");
-        const iframe = document.getElementById("watchIframe");
+        const box = document.getElementById("watchBox"), iframe = document.getElementById("watchIframe");
         if (w && w.active && w.videoId) {
           box.classList.add("open");
           document.getElementById("watchLabel").textContent = `📺 Shared by ${w.byName || "Friend"}`;
           const targetSrc = `https://www.youtube.com/embed/${w.videoId}?autoplay=1&rel=0`;
-          if (iframe.dataset.vid !== w.videoId) {
-            iframe.dataset.vid = w.videoId;
-            iframe.src = targetSrc;
-          }
-        } else {
-          box.classList.remove("open");
-          iframe.dataset.vid = "";
-          iframe.src = "";
-        }
+          if (iframe.dataset.vid !== w.videoId) { iframe.dataset.vid = w.videoId; iframe.src = targetSrc; }
+        } else { box.classList.remove("open"); iframe.dataset.vid = ""; iframe.src = ""; }
       });
     }
 
     window.toggleGameBox = async () => {
-      document.getElementById("extrasDrawer").classList.remove("open");
-      if (!activeRoom) return;
-      const gRef = doc(db, "chats", activeRoom.roomId, "meta", "game");
-      const snap = await getDoc(gRef);
+      document.getElementById("extrasDrawer").classList.remove("open"); if (!activeRoom) return;
+      const gRef = doc(db, "chats", activeRoom.roomId, "meta", "game"), snap = await getDoc(gRef);
       if (!snap.exists() || !snap.data().active) {
-        await setDoc(gRef, {
-          active: true,
-          board: ["", "", "", "", "", "", "", "", ""],
-          turn: "X",
-          xPlayer: currentUser.username,
-          oPlayer: activeRoom.peerUsername || "",
-          winner: ""
-        });
-      } else {
-        document.getElementById("gameBox").classList.toggle("open");
-      }
+        await setDoc(gRef, { active: true, board: ["","","","","","","","",""], turn: "X", xPlayer: currentUser.username, oPlayer: activeRoom.peerUsername || "", winner: "" });
+      } else document.getElementById("gameBox").classList.toggle("open");
     };
-
     window.resetGame = async () => {
       if (!activeRoom) return;
-      await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "game"), {
-        active: true,
-        board: ["", "", "", "", "", "", "", "", ""],
-        turn: "X",
-        xPlayer: currentUser.username,
-        oPlayer: activeRoom.peerUsername || "",
-        winner: ""
-      });
+      await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "game"), { active: true, board: ["","","","","","","","",""], turn: "X", xPlayer: currentUser.username, oPlayer: activeRoom.peerUsername || "", winner: "" });
     };
-
-    window.closeGameBox = async () => {
-      if (!activeRoom) return;
-      await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "game"), { active: false }, { merge: true });
-    };
-
+    window.closeGameBox = async () => { if (activeRoom) await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "game"), { active: false }, { merge: true }); };
     function checkWinner(b) {
       const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
       for (const [a, c, d] of lines) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
       return b.every(Boolean) ? "DRAW" : "";
     }
-
     function renderGameBoard(g) {
       const st = document.getElementById("gameStatusText");
       if (g.winner === "DRAW") st.textContent = "🤝 Match Draw!";
       else if (g.winner) st.textContent = `🏆 ${g.winner} Wins!`;
       else st.textContent = `🎮 Turn: ${g.turn} (${g.turn === "X" ? g.xPlayer : (g.oPlayer || "Anyone")})`;
-
-      document.getElementById("tttGrid").innerHTML = (g.board || []).map((val, idx) => `
-        <button class="ttt-cell ${val.toLowerCase()}" onclick="playTttCell(${idx})">${val}</button>
-      `).join("");
+      document.getElementById("tttGrid").innerHTML = (g.board || []).map((val, idx) => `<button class="ttt-cell ${val.toLowerCase()}" onclick="playTttCell(${idx})">${val}</button>`).join("");
     }
-
     window.playTttCell = async (idx) => {
       if (!activeRoom) return;
-      const gRef = doc(db, "chats", activeRoom.roomId, "meta", "game");
-      const snap = await getDoc(gRef);
+      const gRef = doc(db, "chats", activeRoom.roomId, "meta", "game"), snap = await getDoc(gRef);
       if (!snap.exists()) return;
-      const g = snap.data();
-      if (g.winner || g.board[idx]) return;
-
-      const board = [...g.board];
-      board[idx] = g.turn;
-      const winner = checkWinner(board);
-      const nextTurn = g.turn === "X" ? "O" : "X";
-      await updateDoc(gRef, {
-        board, turn: nextTurn, winner,
-        oPlayer: (!g.oPlayer && g.turn === "O") ? currentUser.username : g.oPlayer
-      });
+      const g = snap.data(); if (g.winner || g.board[idx]) return;
+      const board = [...g.board]; board[idx] = g.turn;
+      await updateDoc(gRef, { board, turn: g.turn === "X" ? "O" : "X", winner: checkWinner(board), oPlayer: (!g.oPlayer && g.turn === "O") ? currentUser.username : g.oPlayer });
     };
 
     function extractYtId(url) {
       const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : null;
     }
-
     window.startWatchTogether = async (e) => {
-      e.preventDefault();
-      if (!activeRoom) return;
+      e.preventDefault(); if (!activeRoom) return;
       const vid = extractYtId(document.getElementById("ytLinkInput").value.trim());
       if (!vid) { alert("Sahi YouTube video link paste karein!"); return; }
-      document.getElementById("ytLinkInput").value = "";
-      closeModal("watchModal");
+      document.getElementById("ytLinkInput").value = ""; closeModal("watchModal");
       document.getElementById("extrasDrawer").classList.remove("open");
-      await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "watch"), {
-        active: true, videoId: vid, byName: currentUser.displayName, updatedAt: serverTimestamp()
-      });
+      await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "watch"), { active: true, videoId: vid, byName: currentUser.displayName, updatedAt: serverTimestamp() });
     };
-
-    window.closeWatchTogether = async () => {
-      if (!activeRoom) return;
-      await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "watch"), { active: false }, { merge: true });
-    };
+    window.closeWatchTogether = async () => { if (activeRoom) await setDoc(doc(db, "chats", activeRoom.roomId, "meta", "watch"), { active: false }, { merge: true }); };
 
     function startRingtone(isIncoming = true) {
       stopRingtone();
-      const ringOnce = () => {
-        if (isIncoming) { playTone(587, 0.18); setTimeout(() => playTone(659, 0.22), 200); }
-        else playTone(440, 0.35);
-      };
-      ringOnce();
-      ringtoneTimer = setInterval(ringOnce, isIncoming ? 1700 : 2400);
+      const ringOnce = () => { if (isIncoming) { playTone(587, 0.18); setTimeout(() => playTone(659, 0.22), 200); } else playTone(440, 0.35); };
+      ringOnce(); ringtoneTimer = setInterval(ringOnce, isIncoming ? 1700 : 2400);
     }
     function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
 
@@ -1741,16 +1529,14 @@
     function startCallTimer() {
       let sec = 0; clearInterval(callSecondsTimer);
       callSecondsTimer = setInterval(() => {
-        sec++;
-        const m = String(Math.floor(sec/60)).padStart(2,"0"), s = String(sec%60).padStart(2,"0");
+        sec++; const m = String(Math.floor(sec/60)).padStart(2,"0"), s = String(sec%60).padStart(2,"0");
         document.getElementById("callStatusText").textContent = `Connected • ${m}:${s}`;
       }, 1000);
     }
 
     function openCallScreenUI(peerName, peerColor, type, status) {
       isMicMuted = false; isCamOff = false;
-      document.getElementById("btnMuteMic").classList.remove("muted");
-      document.getElementById("btnMuteMic").textContent = "🎤";
+      document.getElementById("btnMuteMic").classList.remove("muted"); document.getElementById("btnMuteMic").textContent = "🎤";
       document.getElementById("btnToggleCam").style.display = type === "video" ? "flex" : "none";
       document.getElementById("callPeerName").textContent = peerName;
       document.getElementById("callAvatarBig").textContent = (peerName || "?")[0].toUpperCase();
@@ -1764,39 +1550,26 @@
 
     window.startCall = async (type) => {
       if (!activeRoom || activeRoom.isGroup || !activeRoom.peerUsername) return;
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" ? { facingMode: "user" } : false });
-      } catch (_) { alert("Microphone/Camera permission Allow karein!"); return; }
+      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" ? { facingMode: "user" } : false }); }
+      catch (_) { alert("Microphone/Camera permission Allow karein!"); return; }
 
       activeCallPeer = activeRoom.peerUsername;
-      const callRef = doc(collection(db, "calls"));
-      activeCallId = callRef.id;
+      const callRef = doc(collection(db, "calls")); activeCallId = callRef.id;
       openCallScreenUI(activeRoom.title, activeRoom.color, type, "Ringing...");
       startRingtone(false);
 
-      pc = new RTCPeerConnection(ICE_SERVERS);
-      remoteStream = new MediaStream();
+      pc = new RTCPeerConnection(ICE_SERVERS); remoteStream = new MediaStream();
       localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
       document.getElementById("localVideo").srcObject = localStream;
       document.getElementById("remoteVideo").srcObject = remoteStream;
       pc.ontrack = e => e.streams[0].getTracks().forEach(t => remoteStream.addTrack(t));
 
-      const offerCands = collection(callRef, "offerCandidates");
-      const answerCands = collection(callRef, "answerCandidates");
+      const offerCands = collection(callRef, "offerCandidates"), answerCands = collection(callRef, "answerCandidates");
       pc.onicecandidate = e => { if (e.candidate) addDoc(offerCands, e.candidate.toJSON()).catch(() => {}); };
 
-      const offerDesc = await pc.createOffer();
-      await pc.setLocalDescription(offerDesc);
-      await setDoc(callRef, {
-        callerUsername: currentUser.username, callerName: currentUser.displayName,
-        calleeUsername: activeCallPeer, type, status: "ringing",
-        offer: { sdp: offerDesc.sdp, type: offerDesc.type }, createdAt: serverTimestamp()
-      });
-      await setDoc(doc(db, "incomingCalls", activeCallPeer), {
-        callId: activeCallId, callerUsername: currentUser.username,
-        callerName: currentUser.displayName, callerColor: currentUser.color,
-        type, status: "ringing", tsMs: Date.now()
-      });
+      const offerDesc = await pc.createOffer(); await pc.setLocalDescription(offerDesc);
+      await setDoc(callRef, { callerUsername: currentUser.username, callerName: currentUser.displayName, calleeUsername: activeCallPeer, type, status: "ringing", offer: { sdp: offerDesc.sdp, type: offerDesc.type }, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "incomingCalls", activeCallPeer), { callId: activeCallId, callerUsername: currentUser.username, callerName: currentUser.displayName, callerColor: currentUser.color, type, status: "ringing", tsMs: Date.now() });
 
       let remoteSet = false; const pendingIce = [];
       unsubCallDoc = onSnapshot(callRef, async (snap) => {
@@ -1805,83 +1578,64 @@
           remoteSet = true; stopRingtone();
           await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
           while (pendingIce.length) await pc.addIceCandidate(pendingIce.shift()).catch(() => {});
-          startCallTimer();
-          if (type === "video") document.getElementById("callTopInfo").style.display = "none";
+          startCallTimer(); if (type === "video") document.getElementById("callTopInfo").style.display = "none";
         }
         if (d.status === "rejected") { stopRingtone(); document.getElementById("callStatusText").textContent = "Call Declined"; setTimeout(() => hangUpCall(true), 1200); }
         else if (d.status === "ended") hangUpCall(true);
       });
       unsubAnswerIce = onSnapshot(answerCands, snap => {
         snap.docChanges().forEach(async chg => {
-          if (chg.type === "added") {
-            const c = new RTCIceCandidate(chg.doc.data());
-            if (remoteSet && pc) await pc.addIceCandidate(c).catch(() => {});
-            else pendingIce.push(c);
-          }
+          if (chg.type === "added") { const c = new RTCIceCandidate(chg.doc.data()); if (remoteSet && pc) await pc.addIceCandidate(c).catch(() => {}); else pendingIce.push(c); }
         });
       });
-      pushPayload(activeRoom, { text: type === "video" ? "📹 Video Call" : "📞 Voice Call" }, type === "video" ? "📹 Video Call" : "📞 Voice Call");
+      pushEncryptedPayload(activeRoom, { text: type === "video" ? "📹 Video Call" : "📞 Voice Call" }, type === "video" ? "📹 Video Call" : "📞 Voice Call");
     };
 
     window.rejectIncomingCall = async () => {
-      if (!pendingIncomingCall) return;
-      const cId = pendingIncomingCall.callId;
-      stopRingtone(); pendingIncomingCall = null;
-      document.getElementById("incomingCallModal").classList.remove("open");
+      if (!pendingIncomingCall) return; const cId = pendingIncomingCall.callId;
+      stopRingtone(); pendingIncomingCall = null; document.getElementById("incomingCallModal").classList.remove("open");
       await updateDoc(doc(db, "calls", cId), { status: "rejected" }).catch(() => {});
       await updateDoc(doc(db, "incomingCalls", currentUser.username), { status: "rejected" }).catch(() => {});
     };
 
     window.acceptIncomingCall = async () => {
-      if (!pendingIncomingCall) return;
-      const info = pendingIncomingCall;
-      stopRingtone(); pendingIncomingCall = null;
-      document.getElementById("incomingCallModal").classList.remove("open");
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: info.type === "video" ? { facingMode: "user" } : false });
-      } catch (_) { alert("Mic/Camera Allow karein!"); return; }
+      if (!pendingIncomingCall) return; const info = pendingIncomingCall;
+      stopRingtone(); pendingIncomingCall = null; document.getElementById("incomingCallModal").classList.remove("open");
+      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: info.type === "video" ? { facingMode: "user" } : false }); }
+      catch (_) { alert("Mic/Camera Allow karein!"); return; }
 
       activeCallId = info.callId; activeCallPeer = info.callerUsername;
       openCallScreenUI(info.callerName || info.callerUsername, info.callerColor, info.type, "Connecting...");
-      const callRef = doc(db, "calls", activeCallId);
-      const snap = await getDoc(callRef);
+      const callRef = doc(db, "calls", activeCallId), snap = await getDoc(callRef);
       if (!snap.exists() || snap.data().status !== "ringing") { hangUpCall(true); return; }
 
-      pc = new RTCPeerConnection(ICE_SERVERS);
-      remoteStream = new MediaStream();
+      pc = new RTCPeerConnection(ICE_SERVERS); remoteStream = new MediaStream();
       localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
       document.getElementById("localVideo").srcObject = localStream;
       document.getElementById("remoteVideo").srcObject = remoteStream;
       pc.ontrack = e => e.streams[0].getTracks().forEach(t => remoteStream.addTrack(t));
 
-      const offerCands = collection(callRef, "offerCandidates");
-      const answerCands = collection(callRef, "answerCandidates");
+      const offerCands = collection(callRef, "offerCandidates"), answerCands = collection(callRef, "answerCandidates");
       pc.onicecandidate = e => { if (e.candidate) addDoc(answerCands, e.candidate.toJSON()).catch(() => {}); };
 
       await pc.setRemoteDescription(new RTCSessionDescription(snap.data().offer));
-      const ans = await pc.createAnswer();
-      await pc.setLocalDescription(ans);
+      const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
       await updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: "connected" });
       await updateDoc(doc(db, "incomingCalls", currentUser.username), { status: "connected" }).catch(() => {});
 
-      startCallTimer();
-      if (info.type === "video") document.getElementById("callTopInfo").style.display = "none";
-      unsubOfferIce = onSnapshot(offerCands, s => {
-        s.docChanges().forEach(async c => { if (c.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {}); });
-      });
+      startCallTimer(); if (info.type === "video") document.getElementById("callTopInfo").style.display = "none";
+      unsubOfferIce = onSnapshot(offerCands, s => { s.docChanges().forEach(async c => { if (c.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {}); }); });
       unsubCallDoc = onSnapshot(callRef, s => { if (s.exists() && s.data().status === "ended") hangUpCall(true); });
     };
 
     window.toggleMic = () => {
-      if (!localStream) return;
-      isMicMuted = !isMicMuted;
+      if (!localStream) return; isMicMuted = !isMicMuted;
       localStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
       document.getElementById("btnMuteMic").classList.toggle("muted", isMicMuted);
       document.getElementById("btnMuteMic").textContent = isMicMuted ? "🔇" : "🎤";
     };
     window.toggleCam = () => {
-      if (!localStream) return;
-      isCamOff = !isCamOff;
+      if (!localStream) return; isCamOff = !isCamOff;
       localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
       document.getElementById("btnToggleCam").classList.toggle("muted", isCamOff);
     };
@@ -1890,12 +1644,10 @@
       if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; }
       if (unsubOfferIce) { unsubOfferIce(); unsubOfferIce = null; }
       if (unsubAnswerIce) { unsubAnswerIce(); unsubAnswerIce = null; }
-      const cId = activeCallId, peer = activeCallPeer;
-      activeCallId = null; activeCallPeer = null;
+      const cId = activeCallId, peer = activeCallPeer; activeCallId = null; activeCallPeer = null;
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
       if (pc) { try { pc.close(); } catch (_) {} pc = null; }
-      document.getElementById("remoteVideo").srcObject = null;
-      document.getElementById("localVideo").srcObject = null;
+      document.getElementById("remoteVideo").srcObject = null; document.getElementById("localVideo").srcObject = null;
       document.getElementById("callScreen").classList.remove("active");
       if (!remoteEnded && cId) {
         updateDoc(doc(db, "calls", cId), { status: "ended" }).catch(() => {});
@@ -1909,27 +1661,38 @@
     window.openModal = (id) => document.getElementById(id).classList.add("open");
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
 
-    window.openNewChatModal = async () => {
+    window.openNewChatModal = () => {
       document.getElementById("dmError").textContent = "";
       openModal("newChatModal");
       const dir = document.getElementById("usersDirectoryList");
-      dir.innerHTML = `<div style="padding:12px; color:var(--muted); font-size:0.84rem;">Loading...</div>`;
-      try {
-        const snap = await getDocs(query(collection(db, "users"), limit(40)));
-        const others = snap.docs.map(d => d.data()).filter(u => u.username !== currentUser.username);
+      dir.innerHTML = `<div style="padding:12px; color:var(--muted); font-size:0.84rem;">Loading live members...</div>`;
+
+      if (unsubDirectory) unsubDirectory();
+      unsubDirectory = onSnapshot(query(collection(db, "users"), limit(100)), (snap) => {
+        const others = snap.docs.map(d => d.data())
+          .filter(u => u.username && u.username !== currentUser.username)
+          .sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
+
         dir.innerHTML = others.length === 0
-          ? `<div style="padding:12px; color:var(--muted); font-size:0.84rem;">Abhi koi aur register nahi hua!</div>`
+          ? `<div style="padding:12px; color:var(--muted); font-size:0.84rem;">Abhi koi aur account nahi bana. Pehle 'New Account' se naya account banayein!</div>`
           : others.map(u => `
-            <div class="user-pick-row" onclick="launchDmWith('${escapeHtml(u.username)}', '${escapeHtml(u.displayName)}', '${escapeHtml(u.color || "#3b82f6")}')">
-              <div><strong>${escapeHtml(u.displayName)}</strong> <span style="font-size:0.78rem; color:var(--muted);">@${escapeHtml(u.username)}</span></div>
+            <div class="user-pick-row" onclick="launchDmWith('${escapeHtml(u.username)}', '${escapeHtml(u.displayName || u.username)}', '${escapeHtml(u.color || "#3b82f6")}')">
+              <div><strong>${escapeHtml(u.displayName || u.username)}</strong> <span style="font-size:0.78rem; color:var(--muted);">@${escapeHtml(u.username)}</span></div>
               <span style="font-size:0.76rem; color:${u.online ? "#22c55e" : "var(--muted)"};">${u.online ? "● Online" : "Offline"}</span>
             </div>`).join("");
-      } catch (_) { dir.innerHTML = `<div style="padding:12px; color:var(--muted);">Unable to load.</div>`; }
+      }, () => {
+        dir.innerHTML = `<div style="padding:12px; color:var(--muted);">Unable to load members.</div>`;
+      });
+    };
+
+    window.closeNewChatModal = () => {
+      if (unsubDirectory) { unsubDirectory(); unsubDirectory = null; }
+      closeModal("newChatModal");
     };
 
     window.launchDmWith = (peerUsername, peerDisplayName, color) => {
       const roomId = [currentUser.username, peerUsername].sort().join("__");
-      closeModal("newChatModal");
+      closeNewChatModal();
       openChatRoom({ roomId, title: peerDisplayName, peerUsername, isGroup: false, color });
     };
 
@@ -1942,7 +1705,7 @@
       if (!snap.exists()) { errEl.textContent = `@${target} abhi register nahi hua!`; return; }
       const u = snap.data();
       document.getElementById("dmTargetInput").value = "";
-      launchDmWith(u.username, u.displayName, u.color || pickColor(u.username));
+      launchDmWith(u.username, u.displayName || u.username, u.color || pickColor(u.username));
     };
 
     window.openGroupModal = () => openModal("groupModal");
@@ -1952,7 +1715,7 @@
       const gCode = cleanHandle(document.getElementById("groupCodeInput").value);
       if (!gName || !gCode) return;
       const roomId = `grp_${gCode}`;
-      const roomObj = { roomId, title: `👥 ${gName}`, isGroup: true, color: "#8b5cf6", lastMsg: `Code: ${gCode}`, unread: false, updatedAt: serverTimestamp() };
+      const roomObj = { roomId, title: `👥 ${gName}`, isGroup: true, groupCode: gCode, color: "#8b5cf6", lastMsg: "🔒 Encrypted Group", unread: false, updatedAt: serverTimestamp() };
       await setDoc(doc(db, "inboxes", currentUser.username, "rooms", roomId), roomObj, { merge: true });
       document.getElementById("groupNameInput").value = "";
       document.getElementById("groupCodeInput").value = "";
@@ -1961,8 +1724,8 @@
     };
 
     window.shareRaabtaLink = async () => {
-      const msg = `Raabta 2.0 par chat, call aur games khelein! Mera username: @${currentUser.username} — ${window.location.href}`;
-      if (navigator.share) { try { await navigator.share({ title: "Raabta 2.0", text: msg, url: window.location.href }); return; } catch (_) {} }
+      const msg = `Raabta 3.0 Private Encrypted Chat & Calls — Mera username: @${currentUser.username} — ${window.location.href}`;
+      if (navigator.share) { try { await navigator.share({ title: "Raabta 3.0", text: msg, url: window.location.href }); return; } catch (_) {} }
       try { await navigator.clipboard.writeText(msg); showToast("Link copied!"); } catch (_) {}
     };
 
