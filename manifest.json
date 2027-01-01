@@ -1,0 +1,19 @@
+{
+  "name": "Raabta — Private Chat & Calls",
+  "short_name": "Raabta",
+  "description": "Private encrypted chat, voice notes, and calls.",
+  "start_url": "/raabta/",
+  "scope": "/raabta/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b141a",
+  "theme_color": "#0b141a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
